@@ -1,6 +1,6 @@
 // Cache only same-scope static files. Never intercept uploads, audio blobs, or other sites.
-const prefix='cello-island-static-', version=prefix+'2820f094390d4090';
-const files=["index.html","manifest.webmanifest","media/app.png","media/autumn.webp","media/bird.webp","media/bold.woff2","media/book.webp","media/cello.js","media/cello.webp","media/chest.webp","media/cloud.webp","media/cup.webp","media/drum.webp","media/flower.webp","media/fork.webp","media/fox.webp","media/friend.webp","media/gem.webp","media/heavy.woff2","media/hill.webp","media/hut.webp","media/lake.webp","media/map.webp","media/metro.webp","media/night.webp","media/phones.webp","media/seed.webp","media/star.webp","media/touch.png"], root=new URL(self.registration.scope);
+const prefix='cello-island-static-', version=prefix+'5ab91fa0d21be119';
+const files=["index.html","manifest.webmanifest","media/autumn.webp","media/bird.webp","media/bold.woff2","media/book.webp","media/cello.js","media/cello.webp","media/chest.webp","media/cloud.webp","media/cup.webp","media/drum.webp","media/flower.webp","media/fork.webp","media/fox.webp","media/friend.webp","media/gem.webp","media/heavy.woff2","media/hill.webp","media/hut.webp","media/lake.webp","media/map.webp","media/metro.webp","media/night.webp","media/phones.webp","media/seed.webp","media/star.webp","media/touch.png","media/app.png","play.html"], root=new URL(self.registration.scope);
 const urls=new Set(files.map(f=>new URL(f,root).href));
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(version);

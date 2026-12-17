@@ -1,0 +1,2911 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-type="software" data-radius="round" data-ground="sand" data-buttons="solid" data-motion>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>大提琴冒险岛 · 儿童练琴地图</title>
+  <meta name="description" content="跟小狐狸一起探索大提琴四根弦，从铃木第一册练到学校乐团合奏。">
+  <meta name="theme-color" content="#fff9e9">
+  <meta name="site-kind" content="gaming">
+  <meta name="page-type" content="software">
+  <meta property="og:title" content="大提琴冒险岛 · 儿童练琴地图">
+  <meta property="og:description" content="给乐团小乐手的练琴地图，听音、打拍，再拉一小句。">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="apple-touch-icon" href="media/touch.png">
+  <link rel="icon" sizes="192x192" type="image/png" href="media/app.png">
+  <link rel="icon" href="media/cello.webp">
+  <style>
+/*
+  taste-skill motion.css - the micro-interactions a company site has (figma.com, x.ai): one small
+  opt-in layer over system.css and ui/cards.css. Link it after them (data-motion on <html> is optional);
+  load motion.js once (it adds the tab indicator, the number tick and the card loops).
+  The layer is ON as soon as this file is linked: no attribute is needed (a hover shot of a linked card or photo
+  shows the 2px lift and the 1.03 zoom). <html data-motion="off"> switches the whole layer off; data-motion="live"
+  is the number tick in a headless shot (motion.js).
+  references/motion.md says what moves and how fast. Everything here answers the pointer, the
+  keyboard or a number coming into view once, plus the hero's one entrance on load (the end of this
+  file); nothing moves because the page scrolled (that is a dealt moment's job, assets/moments).
+
+  Hover moves sit under (hover: hover) and (pointer: fine): a phone never keeps a stuck hover.
+  Hover out runs 120ms against 150ms in (motion.md, tokens).
+  Under prefers-reduced-motion colours still change and a press still shows; nothing moves or scales.
+*/
+
+:root {
+  --m-in: 150ms;                              /* hover in: buttons, links, nav, tabs */
+  --m-out: 120ms;                             /* hover out */
+  --m-press: 90ms;                            /* a press */
+  --m-panel: 200ms;                           /* a menu or sheet opening */
+  --m-close: 120ms;                           /* a menu closing */
+  --m-slide: 240ms;                           /* an indicator travelling between two tabs or links */
+  --m-image: 600ms;                           /* a photograph scaling inside its mask */
+  --m-image-out: 400ms;                       /* ...and settling back */
+  --m-ease: var(--ease, cubic-bezier(.2, .8, .2, 1)); /* the one UI ease-out (system.css --ease): fast start, soft landing */
+  --m-ease-io: cubic-bezier(.65, 0, .35, 1);  /* the indicator: leaves and lands softly */
+  --m-ease-enter: cubic-bezier(.22, 1, .36, 1); /* an entrance settling: long soft tail, never past its mark */
+  --m-cycle: 3.2s;                            /* one cycle of a card's loop (2.5-4 s) */
+  --m-lift: -2px;
+}
+
+/* ---------------------------------------------------------------- buttons */
+html:not([data-motion="off"]) .btn {
+  position: relative;
+  transition: background-color var(--m-out) var(--m-ease), color var(--m-out) var(--m-ease),
+              border-color var(--m-out) var(--m-ease), box-shadow var(--m-out) var(--m-ease),
+              transform var(--m-press) var(--m-ease);
+}
+/* the tone moves toward the ground: a black button greys a little on white, a white one on black */
+html:not([data-motion="off"]) .btn--primary:hover { background: color-mix(in oklab, var(--action) 84%, var(--bg)); }
+html:not([data-motion="off"]) .btn--secondary:hover {
+  background: color-mix(in oklab, var(--bg) 92%, var(--ink));
+  border-color: color-mix(in oklab, var(--ink) 32%, transparent);
+}
+html:not([data-motion="off"]) .btn:hover { transition-duration: var(--m-in), var(--m-in), var(--m-in), var(--m-in), var(--m-press); }
+html:not([data-motion="off"]) .btn:active { transform: translateY(1px) scale(.985); }
+/* the step: a button rises 1px on hover (2px on the large size) and presses 1px down with a 1.5% shrink on
+   click; pointer only. The text-link secondary (arrow and block looks) keeps its underline and does not step.
+   Reduced motion keeps the colour change only (see the end of this file). */
+@media (hover: hover) and (pointer: fine) {
+  html:not([data-motion="off"]) .btn:hover { transform: translateY(-1px); }
+  html:not([data-motion="off"]) .btn--xl:hover { transform: translateY(-2px); }
+  html:not([data-motion="off"]):is([data-buttons="arrow"], [data-buttons="block"]) .btn--secondary:hover { transform: none; }
+  html:not([data-motion="off"]) .btn:active { transform: translateY(1px) scale(.985); }
+  html:not([data-motion="off"]):is([data-buttons="arrow"], [data-buttons="block"]) .btn--secondary:active { transform: scale(.985); }
+}
+
+/* the arrow: the text arrow (.btn--arrow, .link) nudges 3px; the drawn arrow (.m-arrow) grows its
+   stem and moves its head 3px, the way a good product site's "Learn more" does. The pointer's move
+   only for a fine pointer; keyboard focus shows it anywhere */
+html:not([data-motion="off"]) :is(.btn--arrow, .link)::after { transition: transform var(--m-out) var(--m-ease); }
+html:not([data-motion="off"]) :is(.btn--arrow, .link):focus-visible::after { transform: translateX(3px); transition-duration: var(--m-in); }
+.m-arrow { width: 12px; height: 12px; flex: none; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.6;
+           stroke-linecap: round; stroke-linejoin: round; }
+.m-arrow__stem { opacity: 0; transform: scaleX(.2); transform-origin: 1px 50%; transform-box: fill-box;
+                 transition: opacity var(--m-out) var(--m-ease), transform var(--m-out) var(--m-ease); }
+.m-arrow__head { transition: transform var(--m-out) var(--m-ease); }
+:is(a, button):focus-visible > .m-arrow .m-arrow__stem { opacity: 1; transform: none; transition-duration: var(--m-in); }
+:is(a, button):focus-visible > .m-arrow .m-arrow__head { transform: translateX(3px); transition-duration: var(--m-in); }
+@media (hover: hover) and (pointer: fine) {
+  html:not([data-motion="off"]) :is(.btn--arrow, .link):hover::after { transform: translateX(3px); transition-duration: var(--m-in); }
+  :is(a, button):hover > .m-arrow .m-arrow__stem { opacity: 1; transform: none; transition-duration: var(--m-in); }
+  :is(a, button):hover > .m-arrow .m-arrow__head { transform: translateX(3px); transition-duration: var(--m-in); }
+}
+
+/* a pill that is a link (the line above a hero headline) */
+html:not([data-motion="off"]) a.pill { transition: background-color var(--m-out) var(--m-ease), border-color var(--m-out) var(--m-ease); }
+html:not([data-motion="off"]) a.pill:hover { background: color-mix(in oklab, var(--card) 90%, var(--ink)); border-color: var(--line-strong); transition-duration: var(--m-in); }
+
+/* ---------------------------------------------------------------- links: an underline that draws */
+/* .link and links in running text: a rest line, and the ink line draws left to right on hover and
+   leaves to the right. A link in a sentence rests on its own colour at 45% (about 3.3:1 on its
+   ground), so it reads as a link even when it is the same colour as the text (WCAG 1.4.1); .link
+   and .m-link carry an arrow or sit alone and rest on the faint hairline */
+html:not([data-motion="off"]) :is(.link, .m-link, p a:not([class]), .footer ul a, .footer .link) {
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor), linear-gradient(var(--m-rest, var(--line-strong)), var(--m-rest, var(--line-strong)));
+  background-repeat: no-repeat; background-size: 0% 1px, 100% 1px;
+  background-position: right 0 bottom 0, 0 100%;
+  transition: background-size var(--m-out) var(--m-ease), color var(--m-out) var(--m-ease);
+  padding-bottom: 2px;
+}
+/* set on its own rule: the shared rule above is (0,3,1) through :is(.footer .link) and would win */
+html:not([data-motion="off"]) p a:not([class]) { --m-rest: color-mix(in oklab, currentColor 45%, transparent); }
+html:not([data-motion="off"]) :is(.footer ul a, .m-link--bare):not(:hover, :focus-visible) { background-size: 0% 1px, 0% 1px; }
+html:not([data-motion="off"]) :is(.link, .m-link, p a:not([class]), .footer ul a, .footer .link):is(:hover, :focus-visible) {
+  background-size: 100% 1px, 100% 1px; background-position: left 0 bottom 0, 0 100%; transition-duration: var(--m-in);
+}
+/* the link's arrow is not underlined: the line runs under the words only */
+html:not([data-motion="off"]) .link { background-size: 0% 1px, calc(100% - 1em - var(--s-2)) 1px; }
+html:not([data-motion="off"]) .link:is(:hover, :focus-visible) { background-size: calc(100% - 1em - var(--s-2)) 1px, calc(100% - 1em - var(--s-2)) 1px; }
+html:not([data-motion="off"]) .link, html:not([data-motion="off"]) .link:is(:hover, :focus-visible) { background-position: 0 100%, 0 100%; }
+html:not([data-motion="off"]) .footer ul a:hover { color: var(--ink); }
+
+/* ---------------------------------------------------------------- navigation */
+/* the nav words take no pill (ST-08, ST-11): system.css draws the underline under a word from the left on hover and focus, and
+   takes it away to the right; the page you are on keeps its still bar (system.css draws it, at the same inset) */
+@media (min-width: 1024px) {
+  /* the full-width panel: fades and settles 6px in 200ms with its columns together (one surface, read
+     as one); it closes in 120ms. While one menu is open, the next word swaps the panel at once
+     (motion.js .m-menu-open) */
+  html:not([data-motion="off"]) .nav__menu {
+    transform: translateY(-6px);
+    transition: opacity var(--m-close) var(--m-ease), transform var(--m-close) var(--m-ease), visibility 0s linear var(--m-close);
+  }
+  html:not([data-motion="off"]) .nav__item:is(:hover, :focus-within) > .nav__menu {
+    transition: opacity var(--m-panel) var(--m-ease) 150ms, transform var(--m-panel) var(--m-ease) 150ms, visibility 0s linear 150ms;
+  }
+  /* .m-menu-open comes on when the first panel starts to show (150ms): from then the next word swaps
+     the panel at once. Duration and delay go to 0, the properties stay listed, so the panel that is
+     still fading in finishes its own 200ms instead of snapping */
+  html:not([data-motion="off"]) .nav.m-menu-open .nav__menu,
+  html:not([data-motion="off"]) .nav.m-menu-open .nav__item:is(:hover, :focus-within) > .nav__menu { transition-duration: 0s; transition-delay: 0s; }
+  html:not([data-motion="off"]) .menu-col a { transition: color var(--m-out) var(--m-ease); }
+  html:not([data-motion="off"]) .menu-col a:hover { transition-duration: var(--m-in); }
+  html:not([data-motion="off"]) .menu-card .panel { transition: border-color var(--m-out) var(--m-ease); }
+}
+/* the phone sheet slides in 8px and fades (system.js opens it) */
+@media (max-width: 1023px) {
+  html:not([data-motion="off"]) .nav.is-open .nav__links { transition: opacity var(--m-panel) var(--m-ease), transform var(--m-panel) var(--m-ease); }
+  @starting-style { html:not([data-motion="off"]) .nav.is-open .nav__links { opacity: 0; transform: translateY(-8px); } }
+}
+
+/* ---------------------------------------------------------------- tabs: the indicator slides */
+html:not([data-motion="off"]) .tabs.m-has-ind { position: relative; isolation: isolate; }
+html:not([data-motion="off"]) .tabs.m-has-ind .tab { position: relative; z-index: 1; }
+html:not([data-motion="off"]) .tabs.m-has-ind .tab[aria-selected="true"] { background: transparent; border-color: transparent; }
+/* the pill takes its new size at once and travels by transform alone (motion.js: it starts scaled to
+   the old tab's size at the old place and settles to scale 1 at the new one), so nothing is laid out
+   again while it moves and its corners are true at rest */
+.m-tab-ind {
+  position: absolute; left: 0; top: 0; z-index: 0; width: var(--w, 0px); height: var(--h, 0px);
+  border-radius: var(--r-btn); background: var(--ink); pointer-events: none;
+  transform: translate(var(--x, 0px), var(--y, 0px)) scale(var(--sx, 1), var(--sy, 1)); transform-origin: 0 0;
+  transition: transform var(--m-slide) var(--m-ease-io);
+}
+.m-tab-ind.is-jump { transition: none; }
+html:not([data-motion="off"]) .tab { transition: color var(--m-slide) var(--m-ease), border-color var(--m-out) var(--m-ease), background-color var(--m-out) var(--m-ease); }
+
+/* ---------------------------------------------------------------- focus */
+/* the ring (system.css) is drawn in full in the frame the focus lands; no transition */
+
+/* ---------------------------------------------------------------- cards: a 2px lift */
+/* the card rises 2px, its border and shadow deepen; a card without its own box (.card--open) lifts
+   its panel. Never tilts, flips or follows the pointer */
+html:not([data-motion="off"]) .card:not(.card--open, .card--plan) {
+  transition: transform var(--m-out) var(--m-ease), border-color var(--m-out) var(--m-ease), box-shadow var(--m-out) var(--m-ease);
+}
+html:not([data-motion="off"]) .card--open > .panel { transition: transform var(--m-out) var(--m-ease), box-shadow var(--m-out) var(--m-ease); }
+@media (hover: hover) and (pointer: fine) {
+  html:not([data-motion="off"]) .card:not(.card--open, .card--plan, .m-nolift):hover {
+    transform: translateY(var(--m-lift));
+    border-color: color-mix(in oklab, var(--ink) 16%, transparent);
+    /* the shadow is deeper on a dark card (its lightness l): about .2 on white, .64 on near-black */
+    box-shadow: inset 0 1px 0 var(--c-hi, transparent), 0 1px 2px rgb(0 0 0 / .06),
+                0 14px 32px -18px oklch(from var(--card, #fff) 0 0 0 / calc(0.75 - l * 0.55));
+    transition-duration: 180ms;
+  }
+  html:not([data-motion="off"]) .card--open:not(.m-nolift):hover > .panel {
+    transform: translateY(var(--m-lift)); box-shadow: 0 14px 32px -18px oklch(from var(--bg, #fff) 0 0 0 / calc(0.75 - l * 0.55)); transition-duration: 180ms;
+  }
+}
+
+/* ---------------------------------------------------------------- photographs: 1.03 inside the mask */
+/* a photograph in a link or a linked card grows 3% inside its own mask (the frame, the tile, a .m-zoom wrapper);
+   the mask clips it, so the box never moves. .m-zoom is the hook for any other photograph: wrap it. */
+.m-zoom { overflow: clip; }
+html:not([data-motion="off"]) :is(.frame__img, .tile__media > img, .m-zoom img, .m-zoom > video) {
+  transition: transform var(--m-image-out) var(--m-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  html:not([data-motion="off"]) :is(a, .card:has(a), .m-zoom):hover :is(.frame__img, .tile__media > img),
+  html:not([data-motion="off"]) .m-zoom:hover :is(img, video) { transform: scale(1.03); transition-duration: var(--m-image); }
+}
+
+/* ---------------------------------------------------------------- inputs, switches, checks */
+html:not([data-motion="off"]) .field :is(input, select, textarea), .m-input {
+  transition: border-color var(--m-out) var(--m-ease), box-shadow var(--m-out) var(--m-ease), background-color var(--m-out) var(--m-ease);
+}
+html:not([data-motion="off"]) .field :is(input, select, textarea):hover, .m-input:hover { border-color: color-mix(in oklab, var(--ink) 48%, transparent); }
+html:not([data-motion="off"]) .field :is(input, select, textarea):focus, .m-input:focus {
+  /* the field's own ring in place of the outline: a 2px line in --action (3:1 on the ground) and a soft halo,
+     there at once like every focus ring (the hover's fade does not apply to focus) */
+  outline: none; border-color: var(--action);
+  box-shadow: 0 0 0 1px var(--action), 0 0 0 4px color-mix(in oklab, var(--action) 20%, transparent); transition-duration: 0s;
+}
+/* a switch: <button class="m-switch" role="switch" aria-checked="false" aria-label="..."></button>
+   (motion.js flips aria-checked on click unless the page handles it). The knob slides in 180ms and
+   stretches 4px while pressed, both by transform (a scaleX from its left edge; on, the 12px shift
+   keeps its right edge where it rests). The off track is ink at 48% (3.3:1 or more against the knob
+   and the ground, the 3:1 a control needs) */
+.m-switch {
+  position: relative; flex: none; width: 40px; height: 24px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+  background: color-mix(in oklab, var(--ink) 48%, var(--bg));
+  transition: background-color 180ms var(--m-ease);
+}
+.m-switch::before {
+  content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 999px;
+  background: var(--bg); box-shadow: 0 1px 3px rgb(0 0 0 / .25);
+  transform-origin: 0 50%; transition: transform 180ms var(--m-ease);
+}
+.m-switch[aria-checked="true"] { background: var(--action); }
+.m-switch[aria-checked="true"]::before { transform: translateX(16px); background: var(--action-ink); }
+.m-switch:active::before { transform: scaleX(1.22); transition-duration: var(--m-press); }
+.m-switch[aria-checked="true"]:active::before { transform: translateX(12px) scaleX(1.22); }
+.m-switch:hover:not([aria-checked="true"]) { background: color-mix(in oklab, var(--ink) 58%, var(--bg)); }
+/* a check box: <input type="checkbox" class="m-check">, the tick fades in as it grows from 70% to full size, 160ms */
+.m-check {
+  appearance: none; -webkit-appearance: none; flex: none; margin: 0; width: 20px; height: 20px; border-radius: 6px; cursor: pointer;
+  border: 1px solid color-mix(in oklab, var(--ink) 48%, var(--bg)); background: var(--bg) no-repeat center / 14px 14px;
+  display: inline-grid; place-items: center;
+  transition: background-color var(--m-in) var(--m-ease), border-color var(--m-in) var(--m-ease);
+}
+.m-check::before {
+  content: ""; width: 10px; height: 6px; margin-top: -2px; border: solid var(--action-ink); border-width: 0 0 2px 2px;
+  opacity: 0; transform: rotate(-45deg) scale(.7); transform-origin: 50% 50%;
+  transition: transform 160ms var(--m-ease), opacity 100ms var(--m-ease);
+}
+.m-check:hover:not(:checked) { border-color: color-mix(in oklab, var(--ink) 64%, var(--bg)); }
+.m-check:checked { background-color: var(--action); border-color: var(--action); }
+.m-check:checked::before { opacity: 1; transform: rotate(-45deg) scale(1); }
+
+/* ---------------------------------------------------------------- FAQ
+   Every answer stays open (ST-47, system.css): nothing here opens, closes or animates its height. */
+
+/* ---------------------------------------------------------------- numbers that tick once */
+[data-m-count] { font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- loops inside a card's panel */
+/* a CSS loop the page writes inside [data-m-loop] runs one cycle in --m-cycle (2.5-4 s) and repeats
+   while on screen; motion.js pauses it off screen and restarts it on hover (motion.md) */
+[data-m-loop] { --m-cycle: 3.2s; --m-still: 0.6; --m-safe: 48px; }
+/* the pause button (a 32px disc 12px in from the bottom-right corner) gets a clear band: content in
+   the flow ends --m-safe (48px) above the bottom edge, and a fading stage dissolves above that band,
+   never under the button. Size the panel so the loop's subject sits above the fade */
+[data-m-loop]:not(:has(> .stage)) { padding-bottom: var(--m-safe); }
+[data-m-loop] > .stage:is(.stage--fade-b, .stage--fade-br) { bottom: var(--m-safe); }
+/* on a phone (as ui.js does) and under reduced motion a loop holds its finished picture: the frame at
+   --m-still (0-1) of the cycle, set on the loop where the picture is complete */
+@media (max-width: 639px) {
+  [data-m-loop] * { animation-duration: var(--m-cycle) !important; animation-delay: calc(-1 * var(--m-still) * var(--m-cycle)) !important;
+                    animation-play-state: paused !important; }
+}
+[data-m-loop].is-m-off *, [data-m-loop].is-m-paused * { animation-play-state: paused !important; }
+
+/* ---------------------------------------------------------------- the hero's entrance */
+/* Once on load the hero enters (motion.js enter(), motion.md): the h1 line by line out of word masks,
+   then its lead, each button and its facts 60ms apart, the picture settling; about 1.1 s.
+   Markup: data-enter on the hero <section> and the one head line that sets html.m-enter before the
+   first paint (with its 700ms safety mark, m-enter-done). Only the words wait, and only in that window
+   until motion.js takes over (.is-entering): no script, reduced motion, print and data-motion="off"
+   show the hero as written; a script later than the mark finds the words fading in here.
+   The pictures (a photograph, a window, the collage) are never hidden, so nothing blinks or flashes
+   the hero's ground: a photograph waits at 1.05 and a window or collage at .98, by the scale property
+   (it composes with any transform of their own), and they settle by transition as soon as the
+   entrance starts or the mark passes. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  html.m-enter:not(.m-enter-done, [data-motion="off"]) .hero[data-enter]:not([data-enter="off"], .is-entering, .is-entered)
+    :is(h1, h1 ~ *, :has(> h1) ~ *, :has(~ h1)):not([data-enter-media], .hero__bg, .hero__media, .hero__stage, .hero__art, .hero__window, .hero-visual, .ly-collage,
+         :has([data-enter-media], .hero__bg, .hero__media, .hero__stage, .hero__art, .hero__window, .hero-visual, .ly-collage)) { opacity: 0; }
+  /* the mark passed before motion.js arrived: the words fade in instead of appearing at once */
+  html.m-enter.m-enter-done:not([data-motion="off"]) .hero[data-enter]:not([data-enter="off"], .is-entering, .is-entered)
+    :is(h1, h1 ~ *, :has(> h1) ~ *, :has(~ h1)) { transition: opacity 400ms var(--m-ease); }
+  /* the settle: a photograph from 1.05 inside its frame (the hero clips one of its own), anything else from .98 */
+  html.m-enter:not([data-motion="off"]) .hero[data-enter]:not([data-enter="off"], .is-still)
+    :is(:is([data-enter-media], .hero__bg, .hero__media, .hero__stage, .hero__art, .hero__window, .hero-visual, .ly-collage):is(img, picture, video),
+        :is([data-enter-media], .hero__bg, .hero__media, .hero__stage, .hero__art, .hero__window, .hero-visual, .ly-collage) > :is(img, picture, video, .frame__img)) {
+    transition: scale 1100ms var(--m-ease-enter), clip-path 1100ms var(--m-ease-enter);
+  }
+  /* the clip's resting value, kept below the waiting rule's weight so that one wins while it applies */
+  .hero[data-enter] :is([data-enter-media], .hero__bg, .hero__media, .hero__stage, .hero__art, .hero__window, .hero-visual, .ly-collage):is(img, picture, video) { clip-path: inset(0); }
+  html.m-enter:not([data-motion="off"]) .hero[data-enter]:not([data-enter="off"], .is-still)
+    :is([data-enter-media], .hero__bg, .hero__media, .hero__stage, .hero__art, .hero__window, .hero-visual, .ly-collage):not(img, picture, video, :has(> :is(img, picture, video, .frame__img))) {
+    transition: scale 900ms var(--m-ease-enter);
+  }
+  html.m-enter:not(.m-enter-done, [data-motion="off"]) .hero[data-enter]:not([data-enter="off"], .is-entering, .is-entered)
+    :is(:is([data-enter-media], .hero__bg, .hero__media, .hero__stage, .hero__art, .hero__window, .hero-visual, .ly-collage):is(img, picture, video),
+        :is([data-enter-media], .hero__bg, .hero__media, .hero__stage, .hero__art, .hero__window, .hero-visual, .ly-collage) > :is(img, picture, video, .frame__img)) { scale: 1.05; }
+  html.m-enter:not(.m-enter-done, [data-motion="off"]) .hero[data-enter]:not([data-enter="off"], .is-entering, .is-entered)
+    :is([data-enter-media], .hero__bg, .hero__media, .hero__stage, .hero__art, .hero__window, .hero-visual, .ly-collage):is(img, picture, video) { clip-path: inset(2.381%); }   /* a picture that is itself the media (a band under the header, a full-bleed layer) has no frame: its own clip keeps it inside its box while larger, (1 - 1/1.05) / 2 */
+  html.m-enter:not(.m-enter-done, [data-motion="off"]) .hero[data-enter]:not([data-enter="off"], .is-entering, .is-entered)
+    :is([data-enter-media], .hero__bg, .hero__media, .hero__stage, .hero__art, .hero__window, .hero-visual, .ly-collage):not(img, picture, video, :has(> :is(img, picture, video, .frame__img))) { scale: .98; }
+  html.m-enter:not([data-motion="off"]) .hero[data-enter]:not([data-enter="off"], .is-entered) { overflow: clip; }
+}
+/* while it runs: each word of the h1 in its own mask (the masks go when the h1 gets its own nodes back) */
+.hero[data-enter] .m-w { display: inline-block; overflow: clip; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
+.hero[data-enter] .m-w__in { display: inline-block; }
+
+/* ---------------------------------------------------------------- reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="off"]) .card:hover, html:not([data-motion="off"]) .card--open:hover > .panel,
+  html:not([data-motion="off"]) :is(a, .card:has(a), .m-zoom):hover :is(.frame__img, .tile__media > img, img, video),
+  html:not([data-motion="off"]) .btn:is(:hover, :active), html:not([data-motion="off"]) :is(.btn--arrow, .link):hover::after,
+  :is(a, button):hover > .m-arrow :is(.m-arrow__head, .m-arrow__stem) { transform: none !important; }
+  .m-arrow__stem { opacity: 1; transform: none; }
+  html:not([data-motion="off"]) .nav__menu { transform: none !important; }
+  /* the controls keep their state and their colour change, without travel: the tab pill and the switch
+     knob jump, the tick fades in at full size, the underline is drawn at once */
+  .m-tab-ind { transition: none; }
+  .m-switch::before { transition-property: background-color; }
+  .m-switch:active::before { transform: none; }
+  .m-switch[aria-checked="true"]::before, .m-switch[aria-checked="true"]:active::before { transform: translateX(16px); }
+  .m-check::before { transform: rotate(-45deg) scale(1); transition-property: opacity; }
+  html:not([data-motion="off"]) :is(.link, .m-link, p a:not([class]), .footer ul a, .footer .link) { transition-property: color, opacity, background-color, border-color; }
+  /* a press still shows, as a deeper tone instead of a move */
+  html:not([data-motion="off"]) .btn--primary:active { background: color-mix(in oklab, var(--action) 74%, var(--bg)); }
+  html:not([data-motion="off"]) .btn--secondary:active { background: color-mix(in oklab, var(--bg) 86%, var(--ink)); }
+  [data-m-loop] * { animation-duration: var(--m-cycle) !important; animation-iteration-count: infinite !important;
+                    animation-delay: calc(-1 * var(--m-still) * var(--m-cycle)) !important; animation-play-state: paused !important; }
+}
+
+</style>
+  <style>
+@font-face{font-family:Island;src:url("media/bold.woff2") format("woff2");font-weight:100 600;font-display:swap}
+@font-face{font-family:Island;src:url("media/heavy.woff2") format("woff2");font-weight:700 1000;font-display:swap}
+:root{
+  --ink:#51361f;--muted:#826648;--paper:#fff9e9;--action:#ec7516;--bg:var(--paper);
+  --leaf:#307243;--line:#e7d5af;--gold:#ffc348;
+  --nav:clamp(76px,6.1vw,96px);--gut:clamp(32px,4.1vw,98px);
+  --scale:min(1vw,1.76vh);--coin:clamp(61px,5.1vw,96px);
+  --faced:"Island","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;color:var(--ink);background:#fff9e9;font-family:var(--faced);font-size:16px;line-height:1.55;font-weight:500}
+button,input,select{font:inherit;color:inherit}
+button{appearance:none;border:0;background:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0;min-height:44px;font-weight:800;line-height:1.25;-webkit-tap-highlight-color:transparent;transition:transform .16s ease,filter .16s,background-color .16s,box-shadow .16s;touch-action:manipulation}
+button:disabled{cursor:default;opacity:.53}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid #0d70bc;outline-offset:3px}
+img,svg{display:block;flex-shrink:0;user-select:none;-webkit-user-drag:none}
+a{color:var(--leaf)}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,b,strong,summary{font-weight:800}
+i,em{font-style:normal}
+[hidden]{display:none!important}
+.skip-link{position:absolute;z-index:20;padding:12px 20px;background:white;top:-120px}
+.skip-link:focus{top:12px}
+@media (hover:hover){
+  button:not(:disabled):hover{filter:brightness(1.045);transform:translateY(-2px)}
+  .list-row:hover,.task:hover{background-color:#faedce}
+}
+button:not(:disabled):active{transform:translateY(2px) scale(.985);filter:brightness(.98)}
+/* Game header */
+.nav{height:var(--nav);position:relative;z-index:5;background:linear-gradient(#fffdf4,#fff8e3);box-shadow:0 3px 0 #ddbb7e,0 6px 12px #4c3f2d33}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:100%;padding:0 var(--gut);gap:12px}
+.brand{font-size:clamp(23px,2vw,35px);letter-spacing:-1.2px;line-height:1.1;gap:7px;white-space:nowrap;color:#613919}
+.brand img{height:calc(var(--nav) * .76);width:calc(var(--nav) * .62);object-fit:contain;filter:drop-shadow(0 2px 0 #ac621522)}
+.brand b{color:#398346}
+#menu,.utilities{display:flex;align-items:center;gap:clamp(9px,1vw,22px)}
+#menu button{font-size:clamp(16px,1.22vw,21px);height:clamp(48px,3.8vw,63px);border-radius:17px;padding:0 clamp(10px,1.2vw,24px);gap:9px;color:#67462b;white-space:nowrap}
+#menu img{width:clamp(30px,2.55vw,48px);height:80%;object-fit:contain}
+#menu button[aria-current]{background:#e2efc3;color:#326b34;box-shadow:inset 0 0 0 2px #bece8e,0 3px 0 #a5bb70}
+#menu button:not([aria-current]):hover{background:#f6e8c7}
+.circle,.round-nav{border-radius:100%;width:clamp(44px,3.2vw,54px);aspect-ratio:1;color:#77502d;border:2px solid #ead0a0;background:linear-gradient(#fffdf4,#ffeec7);box-shadow:0 2px 0 #dbb980}
+#stars{gap:9px;padding:0 20px 0 10px;border-radius:28px;font-size:21px;min-width:88px;background:#ffefc2;border:2px solid #f2cf82;color:#8b4c0c;box-shadow:inset 0 2px 0 #fffae0}
+#stars img{width:31px;height:auto;filter:drop-shadow(0 2px 1px #ad580637)}
+/* Full-screen world */
+.hero{height:calc(100vh - var(--nav));height:calc(100svh - var(--nav));min-height:570px;position:relative;isolation:isolate;overflow:hidden;background:#a6d477;--h:1;--hm:1}
+.world,.hero__bg,#trail,.route{position:absolute;inset:0;width:100%;height:100%}
+.hero__bg{object-fit:fill;pointer-events:none}
+.world{isolation:isolate;user-select:none}
+#trail{pointer-events:none}
+#trail button{pointer-events:auto}
+#chapter{position:absolute;display:flex;align-items:center;gap:14px;left:50%;translate:-50% 0;top:4.6%;z-index:3}
+.sign{
+  position:relative;background:
+    linear-gradient(175deg,#ffcb802e,transparent 36%,#5d2c1722 66%,transparent 70%),
+    linear-gradient(#b96e33 0,#995121 43%,#914c21 46%,#85411c 49%,#995220 52%,#83421c 100%);
+  border:3px solid #6f401f;border-radius:16px;box-shadow:inset 0 3px 0 #ffd387aa,inset 0 -3px 0 #87431a,0 3px 0 #6b3c1e,0 6px 7px #37331042;
+  font-size:clamp(20px,1.66vw,32px);color:#fff9df;text-shadow:0 2px 1px #773d19;padding:0 32px;gap:12px;white-space:nowrap;height:clamp(48px,4vw,72px);letter-spacing:1px
+}
+.sign span{font-size:.87em;color:#fffdf6}
+.sign:before,.sign:after{position:absolute;content:"";height:7px;width:7px;border-radius:100%;background:#ffde8e;box-shadow:0 2px 0 #77391a,inset 0 -2px 0 #d99749}
+.sign:before{left:11px}.sign:after{right:11px}
+.round-nav{border-color:#b77e40;background:linear-gradient(#fffdf2,#ffe6a7);box-shadow:inset 0 2px 0 white,0 3px 0 #8e5527,0 6px 8px #40250d3b;width:44px}
+.round-nav svg{stroke-width:3.5}
+.route{filter:drop-shadow(0 2px 1px #88612360);overflow:visible}
+.route path{stroke:rgba(156,103,27,.49);stroke-width:clamp(12px,1.13vw,21px);stroke-linecap:round;stroke-dasharray:10 16}
+.route path+path{stroke:#fff9cf;stroke-width:clamp(8px,.83vw,16px)}
+.node{position:absolute;display:block;translate:-50% -50%;width:var(--coin);height:var(--coin);border-radius:100%;z-index:1}
+.coin{display:grid;place-items:center;width:100%;height:100%;border-radius:100%;border:3px solid #726a47;background:linear-gradient(#fffdeb,#f7e8bc);color:#7e805e;position:relative;box-shadow:0 5px 0 #b49b61,0 8px 0 #766136,0 10px 6px #6a580866,inset 0 -3px 1px #e0c688, inset 0 3px 0 white}
+.coin:before{position:absolute;content:"";inset:9%;background:linear-gradient(#d0c9a5,#efe5c1);border-radius:100%;box-shadow:inset 0 2px 2px #8e77409c,0 2px 0 white}
+.coin svg{position:relative;width:46%;height:46%;color:#827650;filter:drop-shadow(0 2px 0 #fff9d5)}
+.node.open .coin{color:white;border-color:#804815;background:linear-gradient(#fffdad,#fcb224);box-shadow:0 5px 0 #c3781d,0 8px 0 #87501e,0 12px 8px #7e541c66,inset 0 -2px 0 #e49519,inset 0 3px 0 white;font-size:calc(.46 * var(--coin));text-shadow:0 3px 0 #376521}
+.node.open .coin:before{background:linear-gradient(#9bd947,#50a935);box-shadow:inset 0 3px 0 #39781f88,0 2px 0 #fff8b5;z-index:-1}
+.node.open .coin{isolation:isolate}
+.node.open .coin svg{color:white;filter:drop-shadow(0 2px 0 #477729)}
+.node.selected.open{z-index:2;width:calc(1.18 * var(--coin));height:calc(1.18 * var(--coin))}
+.node.selected .coin{outline:4px solid #ffffcf;outline-offset:5px;filter:drop-shadow(0 0 10px #ffeb37)}
+.node.selected.open .coin{box-shadow:0 5px 0 #c3781d,0 8px 0 #87501e,0 9px 12px 10px #fce85187,0 0 24px 12px #fffb98b5,inset 0 3px 0 #fffdd4}
+.hero-fox{position:absolute;bottom:77%;width:calc(2.24 * var(--coin));height:calc(2.46 * var(--coin));object-fit:contain;object-position:center bottom;left:50%;translate:-53% 0;z-index:3;filter:drop-shadow(0 4px 1px #6a4e2826);animation:wave 1.1s ease-in-out 2;transform-origin:bottom}
+.node4 .hero-fox, .node3 .hero-fox{height:calc(1.86 * var(--coin));width:calc(1.8 * var(--coin))}
+.tag{position:absolute;left:50%;top:calc(100% + 14px);translate:-50% 0;display:block;white-space:nowrap;padding:.38em .9em .43em;background:linear-gradient(#fffef0,#fff1c8);font-size:clamp(15px,1.19vw,22px);line-height:1.15;font-weight:800;color:#594124;border-radius:13px;border:2px solid #b58b46;box-shadow:inset 0 2px white,0 2px 0 #946635,0 4px 5px #4f390e33}
+.selected .tag{color:white;border-color:#285f2e;background:linear-gradient(#428134,#246733);box-shadow:inset 0 2px #a3d66d,0 2px 0 #1b5527,0 4px 5px #4f390e44;top:calc(100% + 18px);text-shadow:0 1px 1px #245029}
+#treasure{position:absolute;left:85%;top:71.5%;translate:-50% -50%;z-index:1}
+#treasure img{height:calc(1.54 * var(--coin));width:auto;filter:drop-shadow(0 6px 1px #61511f4f)}
+#treasure .tag{top:95%;background:linear-gradient(#ffeaa3,#ffcc54);border-color:#a85b19;color:#79390e;box-shadow:inset 0 2px #fff3b6,0 2px 0 #914516,0 5px 5px #4f390e44}
+#treasure.has-gift:after{content:"";width:17px;height:17px;border-radius:100%;border:3px solid white;background:#ef5342;position:absolute;right:0;top:0}
+.sparkles:before,.sparkles:after{content:"✦";position:absolute;z-index:1;color:#fffbd2;font-size:27px;text-shadow:0 0 3px #e78a09,0 0 10px #ffed16;left:-17px;top:12%;animation:twinkle 1.3s ease 3}
+.sparkles:after{font-size:31px;left:88%;top:-14%;animation-delay:.55s}
+/* Mission sheet */
+.quest-anchor{position:absolute;inset:0;z-index:3;pointer-events:none;display:flex;align-items:center;padding:0 var(--gut)}
+.paper{
+  --pad:clamp(22px,2.05vw,39px);
+  width:clamp(305px,25vw,466px);min-width:0;position:relative;pointer-events:auto;
+  padding:clamp(44px,3.5vw,68px) var(--pad) clamp(28px,2.25vw,40px);
+  background:radial-gradient(ellipse at 42% 20%,#fffef6 20%,#fff9e9 65%,#ffefce 100%);border-radius:30px;
+  border:3px solid #ab7137;box-shadow:0 5px 0 #d19c59,0 8px 0 #8d5c2b,0 17px 26px #49360d40,inset 0 4px 0 #fff,inset 0 0 0 6px #ffe7ad;
+  margin-top:1%;
+}
+.paper:before{content:"";position:absolute;inset:9px;pointer-events:none;border:1.5px dashed #dbba76;border-radius:20px}
+.ribbon{position:absolute;z-index:1;left:50%;translate:-50% 0;top:clamp(-34px,-1.8vw,-22px);width:65%;filter:drop-shadow(0 3px 0 #73470c33)}
+.ribbon:before,.ribbon:after{content:"";z-index:-1;width:27%;height:91%;background:linear-gradient(90deg,#64a443 40%,#397530 70%,#215d2d 70%);position:absolute;left:-18%;top:15%;border-radius:4px;box-shadow:inset 0 0 0 2px #2e6426;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,20% 50%)}
+.ribbon:after{right:-18%;left:auto;scale:-1 1}
+.ribbon span{height:clamp(48px,3.85vw,72px);display:flex;align-items:center;justify-content:center;gap:10%;color:#fffceb;background:linear-gradient(#579d3e,#35752e);border:2px solid #286331;border-radius:13px;font-size:clamp(21px,1.65vw,30px);letter-spacing:2px;font-weight:800;text-shadow:0 2px 1px #286226;box-shadow:inset 0 3px 0 #a1d764,inset 0 -3px 0 #337a39,0 2px 0 #205129}
+.ribbon span:before,.ribbon span:after{content:"";width:9px;height:9px;rotate:45deg;background:#ffe895;border-radius:2px;box-shadow:1px 1px 0 #4b7025}
+h1{font-size:clamp(32px,2.53vw,47px);letter-spacing:.015em;line-height:1.24;text-align:center;color:#4f311c}
+h1.long{font-size:clamp(24px,1.95vw,39px)}
+.hero__lead{display:flex;align-items:center;gap:6px;justify-content:center;font-size:clamp(14px,1.05vw,19px);color:#806342;margin-top:11px}
+.hero__lead em{width:1.5px;height:1em;background:#ceb486;margin:0 .4em}
+.tasks{border-top:2px dashed #e6cca1;margin:clamp(17px,1.48vw,28px) 0 clamp(17px,1.35vw,27px);padding-top:clamp(8px,.75vw,15px)}
+.task{width:100%;padding:0 3px;gap:clamp(9px,.82vw,15px);font-size:clamp(17px,1.25vw,24px);height:clamp(56px,4.32vw,81px);border-radius:12px;line-height:1.25;text-align:left}
+.task img{width:clamp(35px,2.7vw,53px);height:72%;object-fit:contain}
+.task small{margin-left:auto;color:#795d3c;white-space:nowrap;font-size:clamp(14px,1vw,19px);font-weight:500}
+.task i{width:1.2em;height:1.2em;border-radius:50%;background:#fffcf1;border:2px solid #ccb78b;display:grid;place-items:center;flex-shrink:0}
+.task.done i{background:#499843;border-color:#34833c;color:white}
+.task.done span{color:var(--leaf)}
+.btn,.minor{min-height:50px;padding:11px 22px;border-radius:16px;font-size:17px}
+.btn.btn--primary,.btn.btn--primary:hover{
+  background:linear-gradient(#ffb62d 0%,#ff9316 49%,#f8800e 100%);color:white;border:2px solid #c45b10;box-shadow:0 4px 0 #b95a15,0 6px 6px #a3511430,inset 0 3px 0 #ffda6b,inset 0 -3px 0 #ee7313;
+  font-size:19px;text-shadow:0 2px 1px #b45711
+}
+.btn.btn--primary.start{width:100%;height:clamp(58px,4.5vw,83px);border-radius:19px;font-size:clamp(23px,1.68vw,33px);gap:12px;letter-spacing:1px}
+.start svg{filter:drop-shadow(0 2px 1px #ad4b09a1)}
+.minor{background:#fff5dc;box-shadow:0 2px 0 #ceac71;border:2px solid #e2c18a}
+#quick{display:flex;align-items:center;gap:0;position:absolute;left:51%;bottom:4%;translate:-50% 0;z-index:3;border:3px solid #a8783c;border-radius:28px;background:linear-gradient(#fffdf0,#ffefc9);box-shadow:0 4px 0 #835527,0 7px 14px #40310755,inset 0 3px 0 white,inset 0 -3px 0 #eed399}
+#quick button{padding:0 clamp(18px,1.65vw,40px);gap:10px;height:clamp(64px,5.1vw,90px);white-space:nowrap;font-size:clamp(17px,1.23vw,24px);color:#624125;position:relative}
+#quick img{height:68%;width:clamp(44px,3.6vw,73px);object-fit:contain}
+#quick button+button:before{content:"";width:2px;height:52%;background:#e2cb99;position:absolute;left:-1px;box-shadow:1px 0 white}
+@keyframes wave{50%{transform:translateY(-5px)}}
+@keyframes twinkle{50%{transform:scale(1.27);opacity:.65}}
+@keyframes appear{from{transform:translateY(9px) scale(.98);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+@keyframes pop{0%{scale:.6}65%{scale:1.09}100%{scale:1}}
+
+
+/* Compact desktops, then a board above the task sheet on portrait screens. */
+@media(min-width:901px) and (max-width:1180px){
+  :root{--gut:2.4vw;--coin:5.8vw}
+  .paper{width:29vw;--pad:1.8vw}
+  .hero-fox{height:12.1vw;width:11.3vw}
+  .task{gap:7px;font-size:1.59vw}
+  .task small{font-size:13px}.task img{width:3.3vw}
+  h1{font-size:3vw} h1.long{font-size:2.4vw}
+  .brand{font-size:21px}.brand img{height:51px;width:39px}
+  #menu{gap:6px}#menu button{padding:0 9px;font-size:15px;gap:5px}
+  .utilities{gap:8px}#stars{min-width:auto;padding:0 11px 0 6px;gap:4px}
+  #stars img{width:26px}
+  .tag{font-size:14px;padding-inline:10px}
+  .ribbon span{gap:8%;font-size:20px}
+}
+@media(min-width:901px) and (max-aspect-ratio:5/4){
+  .hero{max-height:none}
+  .hero__bg{object-fit:cover;object-position:65% center}
+}
+@media(min-width:901px) and (min-aspect-ratio:17/9){
+  :root{--coin:clamp(54px,8.5vh,90px);--nav:clamp(68px,10vh,89px)}
+  .task{height:clamp(48px,7.3vh,73px)}
+  .paper{padding-block:clamp(38px,5.85vh,60px) 28px}
+  #quick{bottom:3%;left:54%}
+  #quick button{height:clamp(55px,7.8vh,88px)}
+  #chapter{top:3%}
+  .sign{height:clamp(46px,6.2vh,67px)}
+}
+@media (max-width:900px),(max-aspect-ratio:1/1){
+  :root{--gut:3.5vw;--coin:clamp(44px,7vw,72px);--nav:73px}
+  #menu{gap:5px}#menu button{padding:0 7px;font-size:15px;gap:5px}
+  #menu img{width:24px}
+  .brand{font-size:20px;gap:3px}.brand img{width:39px}
+  .utilities{gap:6px}#stars{min-width:54px;padding:0 9px 0 7px;gap:4px}
+  #stars img{width:24px}
+  .hero{height:auto;min-height:calc(100svh - var(--nav));display:flex;flex-direction:column;align-items:center;background:linear-gradient(#a9cf63 40%,#77b450 75%,#32703e)}
+  .world{position:relative;inset:auto;min-height:450px;height:calc(100svh - var(--nav) - 495px);width:100%;overflow:hidden;flex-grow:1}
+  .world:after{content:"";position:absolute;inset:auto 0 0;height:12%;background:linear-gradient(transparent,#95c65e);pointer-events:none}
+  .hero__bg{width:144%;left:-39%;object-fit:fill}
+  #trail{width:151%;left:-45.4%}
+  .tag{font-size:clamp(13px,2.15vw,17px);padding:.35em .65em;top:calc(100% + 11px)}
+  .selected .tag{top:calc(100% + 14px)}
+  .hero-fox{width:calc(1.8 * var(--coin));height:calc(2 * var(--coin))}
+  #treasure{left:86%;top:70%;font-size:14px}
+  #treasure img{height:calc(var(--coin) * 1.38)}
+  .quest-anchor{position:relative;inset:auto;width:min(92%,620px);padding:0;justify-content:center;margin:-5px auto 22px}
+  .paper{margin:0;width:100%;padding:39px 32px 24px;--pad:27px}
+  .ribbon{width:220px}
+  .hero__text{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  h1{font-size:30px}h1.long{font-size:24px}
+  .hero__lead{margin:0;font-size:16px}
+  .tasks,.btn-row{width:100%}
+  .tasks{padding-top:5px;margin:14px 0 12px}
+  .task{height:53px;font-size:19px;gap:16px}
+  .task img{width:36px;height:38px}
+  .task small{font-size:16px}
+  .btn.btn--primary.start{height:54px;font-size:22px}
+  #quick{position:relative;left:auto;bottom:auto;translate:none;margin:0 auto 19px}
+  #quick button{height:59px;padding:0 24px}
+}
+@media(max-width:800px){
+  :root{--nav:65px;--tab:calc(73px + env(safe-area-inset-bottom))}
+  .brand{font-size:23px;gap:7px}
+  .nav{z-index:6}
+  .nav .wrap{gap:0;padding:0 4vw}
+  #menu{position:fixed;bottom:0;left:0;width:100%;justify-content:space-evenly;gap:0;background:linear-gradient(#fffdf2,#ffefcc);border-top:2px solid #c8985a;box-shadow:0 -3px 12px #57402c20;height:var(--tab);padding:4px 2vw calc(7px + env(safe-area-inset-bottom));z-index:9}
+  #menu button{flex-direction:column;width:23vw;gap:3px;padding:2px 0;height:58px;font-size:14px;border-radius:13px}
+  #menu img{height:30px;width:33px}
+  .hero{min-height:calc(100svh - var(--nav) - var(--tab));margin-bottom:var(--tab)}
+  .world{height:calc(100svh - var(--nav) - var(--tab) - 492px);min-height:410px}
+}
+@media(max-width:620px){
+  :root{--nav:60px;--coin:clamp(44px,9.8vw,54px);--tab:calc(70px + env(safe-area-inset-bottom))}
+  .nav .wrap{padding:0 3vw}
+  .brand{font-size:clamp(18px,5.1vw,24px);gap:4px;letter-spacing:-.6px}
+  .brand img{width:31px;height:44px}
+  #stars{font-size:17px;min-width:52px;border:0;background:none;padding:0 3px}
+  .utilities{gap:2px}.utilities .circle{border:0;background:transparent;box-shadow:none;width:44px}
+  #menu button{font-size:13px;gap:3px;height:55px}#menu img{height:29px}
+  .world{height:calc(100svh - var(--nav) - var(--tab) - 333px);min-height:330px}
+  #chapter{gap:6px;top:3%;left:43%}
+  .sign{min-height:44px;height:44px;padding:0 17px;border-width:2px;font-size:16px;gap:5px;border-radius:11px;letter-spacing:0}
+  .sign:before,.sign:after{width:4px;height:4px}.sign:before{left:7px}.sign:after{right:7px}
+  .round-nav{border-width:0;background:transparent;box-shadow:none}
+  .round-nav svg{width:34px;height:34px;padding:6px;border:2px solid #be8646;box-shadow:0 2px 0 #9c622d;border-radius:100%;background:#fff4cf}
+  .hero__bg{width:162%;left:-54%}
+  #trail{width:151%;left:-45%}
+  .route path{stroke-width:8px;stroke-dasharray:5 10}.route path+path{stroke-width:5px}
+  .coin{border-width:2px;box-shadow:0 3px 0 #b49b61,0 5px 0 #766136,0 7px 3px #6a580866,inset 0 -2px 1px #e0c688,inset 0 2px 0 #fff}
+  .node.selected .coin{outline:2px solid #fffac6;outline-offset:3px}
+  .node4 .hero-fox,.node3 .hero-fox{width:61px;height:68px}
+  .tag{font-size:clamp(12px,3.15vw,16px);padding:.32em .48em .4em;top:calc(100% + 8px);border-width:1.5px;border-radius:9px}
+  .selected .tag{top:calc(100% + 11px)}
+  #treasure{left:86%;top:69%}#treasure img{height:54px;width:54px;object-fit:contain}
+  .sparkles:before,.sparkles:after{font-size:16px}
+  .quest-anchor{margin:10px 0 20px;width:94%}
+  .paper{padding:28px 19px 18px;border-width:2px;border-radius:22px}
+  .paper:before{border-radius:16px;inset:7px}
+  .ribbon{width:46%;top:-18px}.ribbon span{height:36px;font-size:16px;border-radius:10px;letter-spacing:1px}
+  .ribbon span:before,.ribbon span:after{width:6px;height:6px}
+  h1{font-size:clamp(22px,5.8vw,28px);letter-spacing:0} h1.long{font-size:clamp(18px,4.65vw,25px)}
+  .hero__lead{font-size:13px;gap:4px}
+  .hero__lead em{margin:0 1px}.hero__lead svg{width:14px}
+  .tasks{margin:9px 0 7px;padding-top:4px}
+  .task{height:clamp(44px,5.55svh,54px);font-size:16px;gap:10px}
+  .task img{height:32px;width:34px}
+  .task small{font-size:14px}
+  .btn.btn--primary.start{font-size:20px;height:49px;min-height:49px;gap:10px;padding:6px 16px;border-radius:15px}
+  .start svg{width:19px}
+  #quick{display:none}
+}
+@media(max-width:365px){
+  .brand{font-size:17px}.brand img{width:26px}
+  .utilities{gap:0}#stars{font-size:15px;padding:0;min-width:42px}
+  .hero__lead{font-size:12px;gap:3px}.hero__lead svg:first-child{display:none}
+  .hero__lead em{margin:0}.hero__lead svg{width:12px}
+  h1{font-size:20px}h1.long{font-size:17px}
+  .ribbon{width:52%}
+}
+
+
+@media(min-width:901px) and (max-height:810px){
+  #trail{height:94%;top:1%}
+  #quick{bottom:3%;left:53%}
+  #treasure{top:69%}
+}
+@media(min-width:901px) and (max-height:695px){
+  #trail{height:90%;top:2%}
+  #quick button{height:56px}
+}
+@media(max-width:620px){
+  .node1 .tag{translate:-41% 0}
+  .hero-fox{width:16.4vw;height:19.5vw;max-width:81px;max-height:92px}
+  .node:nth-child(3) .hero-fox,.node:nth-child(4) .hero-fox{width:15vw;height:17vw}
+  .node3 .hero-fox,.node4 .hero-fox{width:14.2vw;height:16vw;max-height:65px}
+}
+/* Practice dialogs */
+body.modal{overflow:hidden}
+dialog{
+  width:min(94vw,572px);max-width:none;max-height:91svh;border:3px solid #a8753a;border-radius:28px;
+  background:#fffbed;color:var(--ink);padding:0;box-shadow:inset 0 0 0 4px #ffedbf,0 5px 0 #855227,0 18px 50px #162d1690;
+  scrollbar-width:thin;scrollbar-color:#d8ba80 transparent;overscroll-behavior:contain;
+}
+dialog[open]{animation:appear .2s var(--m-ease)}
+dialog::backdrop{background:#17372d72;backdrop-filter:blur(4px)}
+dialog.wide{width:min(95vw,690px)}
+dialog.compact{width:min(94vw,485px)}
+.panel-head{position:sticky;top:0;display:flex;z-index:4;gap:12px;align-items:center;padding:15px 22px;border-bottom:2px dashed #e8cca0;background:#fff5d9}
+.panel-head h2{font-size:25px;line-height:1.3;font-weight:800}
+.panel-head .circle{width:44px;flex:none}
+.panel-head .close{margin-left:auto}
+.panel-content{padding:22px 28px 29px;line-height:1.6}
+.panel-content p{margin-bottom:12px}
+.panel-content p:last-child{margin-bottom:0}
+h3{font-size:20px;margin:18px 0 10px;line-height:1.4}
+small,.sub,.lesson-hint{font-size:14px;color:var(--muted);display:block;font-weight:500}
+.panel-content>.sub:last-child{margin-top:12px}
+.center{text-align:center}
+.kicker,.lesson-hint{color:var(--leaf);font-weight:800}
+.kicker{margin-top:14px;font-size:18px}
+.lesson-hint{margin:0 0 16px;text-align:center}
+.buttons{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0 5px}
+.buttons>*{flex:auto}
+.buttons>.btn{min-width:40%}
+.tip{padding:15px 18px;border-radius:16px;background:#fff0c8;margin:16px 0 10px}
+.tip b{font-size:17px}
+.tip p{margin-top:5px}
+.tip.green{background:#eaf3d7;color:#375531}
+.center .prize,.mascot{width:115px;height:106px;object-fit:contain;margin:4px auto 12px}
+.prize{animation:pop .42s ease-out}
+.field{display:grid;gap:7px;margin:0 0 16px}
+.field label{font-weight:800}
+input:not([type=range]),select{border:2px solid #dabb80;background:#fffef8;border-radius:13px;padding:9px 12px;min-height:49px;width:100%;min-width:0;font-size:16px}
+select{cursor:pointer}
+details{margin-top:14px;border-top:1px dashed #d6bc8b}
+summary{cursor:pointer;padding:13px 0 6px;min-height:44px}
+details p{color:#715233;font-size:15px}
+.list-row{width:100%;min-height:77px;border-bottom:1px dashed var(--line);gap:16px;padding:10px;text-align:left;justify-content:flex-start}
+.list-row:last-child{border:0}
+.list-row img{width:49px;height:49px;object-fit:contain}
+.list-row span{flex:1;min-width:0}
+.list-row b{font-size:18px}
+.list-row small{margin-top:4px;line-height:1.4}
+.list-row svg{color:#aa8449}
+.chapter-list .list-row img{width:28%;height:auto;border-radius:12px}
+.book-row{min-height:66px}
+.book-row em{color:var(--leaf);font-size:13px;font-weight:500;margin-left:6px}
+.book-row.current{border-radius:16px;background:#e5f2ce}
+.group-title{color:#36743c;margin-top:24px}
+.number{display:grid;place-items:center;color:#846030;width:36px;height:36px;border-radius:50%;background:#f6e7c6}
+.number img{width:27px;height:26px}
+.stats,.week,.choices,.pulses,.spectrum,.quiz-head,.tempo-label,.lesson-text,.compact-field{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.stats{text-align:center;border-radius:20px;background:#ffefc7;padding:12px 0 16px}
+.stats div,.week div,.choices button,.note-keys button{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.stats strong{font-size:30px;color:#ae6418;line-height:1.3}
+.week{margin-bottom:20px}
+.week img{width:29px;height:29px}
+.faded,.locked img{filter:grayscale(1);opacity:.38}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.badges div{background:#fff2ce;border-radius:14px;text-align:center;padding:12px 3px}
+.badges div.locked{background:#f2ebd6}
+.badges small{font-size:13px}
+.badges img{height:52px;width:60px;object-fit:contain;margin:0 auto 5px}
+.choices button,.note-keys button,.fingers button{border:2px solid #e6cc95;border-radius:15px;background:#fffae9;box-shadow:0 2px 0 #dbc18f;min-height:48px}
+.choices button[aria-pressed=true],.choices button.active,.note-keys button.on,.fingers button.on{border-color:#66a84b;background:#e2f3c1;color:#326727;box-shadow:0 2px 0 #60943e}
+.choices img{width:55px;height:54px;object-fit:contain;margin:5px}
+#toast{position:fixed;bottom:10%;left:50%;translate:-50% 0;z-index:50;max-width:90vw;min-width:max-content;text-align:center;padding:13px 22px;background:#383822;color:white;box-shadow:0 5px 12px #0002;border-radius:15px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.show{opacity:1}
+.speech{display:flex;align-items:center;gap:18px;background:#fdf0cd;border-radius:20px;padding:15px;margin-bottom:18px}
+.speech img{width:85px;height:85px;object-fit:contain}
+.speech p,.lesson-text p{margin:0;flex:1;font-size:18px;font-weight:700;line-height:1.5}
+.speech div{flex:1}
+.read{font-size:14px;color:#327043;min-height:44px;font-weight:800;white-space:nowrap}
+.speech .read{margin-bottom:-9px}
+.note-keys{display:grid;grid-template-columns:repeat(var(--keys),minmax(0,1fr));gap:10px;margin:18px 0 12px}
+.note-keys button{height:90px;gap:5px;background:#f6f3cd;font-size:21px}
+.note-keys button b{font-size:26px}
+.note-keys button:nth-child(2){background:#ffe5bf}
+.note-keys button:nth-child(3){background:#d8f1ff;border-color:#afd4e1}
+.note-keys button:nth-child(4){background:#ffdeda;border-color:#f2baad}
+.note-keys button.on{background:#d2ee9f;border-color:#559933}
+.note-keys small{color:inherit}
+.spectrum,.tempo-label{color:var(--muted);font-size:14px}
+.quiz-head{font-size:19px}
+#feedback,#rhythm-text,.play-status{color:var(--leaf);font-size:18px;font-weight:800;text-align:center}
+#feedback{min-height:34px;margin-top:22px}
+.garden{height:125px;background:url("media/hill.webp") center 43%/cover;border-radius:17px;overflow:hidden;margin-bottom:14px}
+.track{position:relative;width:86%;height:100%;margin:auto}
+.track img{position:absolute;width:76px;height:76px;object-fit:contain;transition:scale .3s ease-out,left .3s}
+.track .bloom{bottom:8px;left:0;transform-origin:bottom;scale:.83}
+.track .cloud{top:10px;left:40%;translate:-36% 0}
+#beat-help{margin:0}
+.pulses{gap:14px;justify-content:center;margin:12px 0 15px}
+.pulses span{display:grid;place-items:center;width:53px;height:53px;border:3px solid #e2d5ad;border-radius:50%;background:#fffbef;color:#876344;font-weight:800;font-size:22px}
+.pulses span:first-child{border-color:#e8a24a;background:#ffefbf}
+.pulses span.on{background:#75bb4b;color:white;border-color:#457f36;scale:1.1}
+.pulses span:first-child.on{background:#ed8730;border-color:#b9611c}
+.bigdrum{display:flex;margin:12px auto 0;flex-direction:column;padding:6px 24px 10px;gap:4px;min-width:175px;background:#f7e3b2;border:3px solid #ddae64;border-radius:30px;box-shadow:0 4px 0 #ab7535;user-select:none}
+.bigdrum.ready{background:#bfe98a;border-color:#84b957;box-shadow:0 4px 0 #54752d}
+.bigdrum img{height:73px;width:100px;object-fit:contain}
+.bigdrum.hit img{animation:pop .22s ease}
+.sheet{margin:12px 0;background:#fffef7;border-radius:16px;padding:10px 10px 14px;border:2px solid #eeddb2}
+.staff{width:100%;height:auto}
+.staff-note{color:#563e27}
+.staff-note.on{color:#df661c}
+.tabs-notes{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:4px;padding-left:10%}
+.tabs-notes button{background:#faefce;border-radius:10px;flex-direction:column;gap:1px;font-size:15px;padding:7px 0;font-weight:500}
+.tabs-notes button:disabled{opacity:1}
+.tabs-notes button.on{background:#d6eca6;color:#2d651e;box-shadow:inset 0 0 0 2px #6f9c3f}
+.tabs-notes small{font-size:13px}
+.tempo{text-align:center;margin-top:15px}
+.tempo label{font-weight:700;color:#66543a}
+.tempo output{color:var(--leaf);font-size:20px;display:inline-block;min-width:1.5em}
+.tempo>div{display:flex;gap:14px;align-items:center}
+.tempo input{accent-color:#478042;min-width:0;flex:1;height:30px;cursor:pointer}
+.tempo .circle{width:44px}
+.playback{margin-top:14px}
+.tuning{padding:18px 0;text-align:center}
+.tuning-pitch{font-size:30px;font-weight:800}
+.gauge{height:16px;width:98%;margin:30px auto 20px;border-radius:14px;position:relative;background:linear-gradient(to right,#ffad5a,#ffe59a 40%,#9fd44e 43% 57%,#ffe59a 60%,#ffad5a)}
+.gauge i{position:absolute;display:block;top:50%;height:44px;width:5px;translate:-50% -50%;background:#73442a;border-radius:4px;transition:left .12s linear}
+.gauge.correct i{background:#227830}
+#tune-state{margin-top:16px;color:#397132;font-weight:800}
+.fingers{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;gap:10px;text-align:center;margin:16px 0 20px}
+.fingers b{font-size:21px}
+.fingers button{background:linear-gradient(to right,#fbefd6 48%,#edd19c 48% 52%,#fbefd6 52%)}
+#conductor{display:flex;align-items:center;justify-content:center;gap:20px;height:92px;margin:10px 0 15px;background:#fff1d0;border-radius:20px;font-size:21px}
+.leader{width:64px;height:70px;object-fit:contain}
+.compact-field{justify-content:center;margin-top:14px}
+.compact-field select{width:130px}
+@media(max-width:620px){
+  dialog,dialog.wide,dialog.compact{max-height:94svh;width:96vw;border-radius:21px}
+  .panel-head{padding:10px 14px;gap:8px}
+  .panel-head h2{font-size:21px}
+  .panel-content{padding:16px 16px 21px}
+  .panel-content p{font-size:16px}
+  .list-row{padding:9px 3px;gap:10px}
+  .list-row b{font-size:16px}.list-row small{font-size:13px}
+  .list-row>img{width:40px;height:43px}
+  .speech{padding:12px;gap:10px}
+  .speech img{width:62px;height:62px}
+  .buttons,.choices,.note-keys,.fingers,.badges{gap:7px}
+  .buttons{row-gap:12px}
+  .choices img{width:42px;height:44px}
+  .week{gap:3px}.week img{width:23px;height:23px}.week small{font-size:12px}
+  .badges small{font-size:12px}
+  .badges b{font-size:14px}
+  .btn.btn--primary,.minor{padding:9px 12px;font-size:16px;gap:5px;border-radius:13px}
+  .pulses span{width:45px;height:45px}
+  #toast{min-width:0;width:max-content;font-size:15px}
+  .sheet{padding:2px 4px 7px}
+  .tabs-notes{gap:2px}
+  .tabs-notes button{font-size:13px;gap:2px}
+  .tabs-notes small{font-size:11px}
+  .note-keys button{font-size:18px;height:78px}
+  .note-keys small{font-size:12px}
+  .spectrum{font-size:13px}
+  .play-status,#feedback,#rhythm-text{font-size:16px}
+  .garden{height:104px}
+  #conductor{gap:10px;font-size:18px}
+}
+@media(max-width:375px){
+  .panel-content{padding:13px 10px 18px}
+  .tabs-notes button{font-size:12px}
+  .tabs-notes small{font-size:10px}
+  .note-keys{gap:4px}
+  .note-keys small{font-size:11px}
+  .panel-head h2{font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
+
+
+.timer{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.bow-main,.bow-guide{min-width:0}
+@media(min-width:900px){
+  dialog.wide{width:min(95vw,1020px);max-height:95svh}
+  .wide .panel-content{display:grid;grid-template-columns:minmax(0,1.88fr) minmax(250px,1fr);gap:27px;padding:20px 26px 25px}
+  .wide .bow-guide{border-left:2px dashed #dfc796;padding-left:23px;align-self:stretch;display:flex;flex-direction:column}
+  .wide .tip{margin:0 0 13px}
+  .wide .tip p{font-size:17px}
+  .wide .bow-guide .buttons{margin-top:auto;padding-top:14px}
+  .wide .lesson-hint{margin-bottom:9px}
+  .wide .timer{justify-content:center;flex-direction:column}
+  .wide .timer button{font-size:16px;padding-inline:15px;min-width:160px;background:#f3eccd;border-radius:16px}
+}
+@media(min-width:900px) and (max-height:810px){
+  .wide .panel-head{padding:9px 19px}
+  .wide .panel-content{padding:14px 22px 18px}
+  .wide .tempo{display:flex;align-items:center;margin-top:6px;gap:20px}
+  .wide .tempo>div{flex:1;min-width:0}
+  .wide .sheet{margin:9px 0;padding-top:0}
+  .wide .playback{margin-top:9px}
+}
+html{scroll-padding-block:var(--nav) var(--tab,0px)}
+.nav{position:fixed;inset:0 0 auto}
+.hero{padding-top:var(--nav);height:100svh;min-height:calc(570px + var(--nav))}
+.world{top:var(--nav);height:calc(100% - var(--nav))}
+.quest-anchor{top:var(--nav)}
+@media(max-width:900px),(max-aspect-ratio:1/1){
+  .hero{height:auto;min-height:100svh;padding-bottom:var(--tab,0px);margin-bottom:0}
+  .world{top:auto;height:calc(100svh - var(--nav) - var(--tab,0px) - 492px)}
+  .quest-anchor{top:auto}
+}
+@media(max-width:620px){
+  .world{height:calc(100svh - var(--nav) - var(--tab) - 333px)}
+  .ribbon span{background:linear-gradient(#45833b,#28662b)}
+  .sign{background:linear-gradient(#a75f2d,#884317 52%,#753815)}
+}
+
+
+
+/* Practice stand */
+.coach-entry{width:100%;margin:5px 0 12px}
+.mic-dot{display:inline-block;width:14px;height:14px;background:#d73621;border:2px solid #fff8df;border-radius:50%;box-shadow:0 0 0 1px #a62d1b}
+dialog.coach{width:min(96vw,710px)}
+.coach .panel-content{padding:16px 22px 23px}
+.coach .panel-head{padding-block:10px}
+.stand,.controls{min-width:0}
+.score-menu,.score-heading,.clip-links{display:flex;justify-content:space-between;align-items:center;gap:9px}
+.score-menu>*{width:48%;flex:1;min-width:0}
+.score-menu select{padding:6px;min-height:44px}
+#span-picker{margin-top:9px}
+#span-picker label{display:flex;align-items:center;gap:4px;justify-content:center;font-size:14px}
+#span-picker select{width:auto;max-width:46%}
+.coach .pulses{gap:6px;margin:0}
+.coach .pulses span{width:37px;height:37px;font-size:17px;border-width:2px}
+.score-heading{margin-top:12px;font-size:15px;color:var(--leaf)}
+#take-state{color:#ae4019;min-width:54px;text-align:right}
+.coach .sheet{padding:4px 6px;margin:10px 0 5px}
+.staff-note:not(.on) .cursor{display:none}
+.coach .staff-note.on{color:#b4380c}
+.coach .staff-note text{font-weight:800}
+.coach .play-status{font-size:20px}
+.coach .buttons{margin:10px 0 14px}
+.coach .tempo{margin-top:5px}
+#setup>.btn,#busy>button{width:100%;margin:2px 0 14px}
+#busy{padding-top:14px}
+#notice:not(:empty){background:#fff0cb;padding:10px 14px;border-radius:13px;margin-top:13px}
+#extras{margin-top:16px}
+#extras details{margin:0 0 10px}
+#extras p{font-size:15px;margin:12px 0 6px}
+.file-label{display:block;color:var(--leaf);font-weight:800;cursor:pointer}
+.coach input[type=file]{display:block;margin:4px 0 12px;padding:6px;font-size:14px}
+.coach input::file-selector-button{background:#e8f2d7;border:0;border-radius:8px;color:#325931;font:inherit;min-height:36px;cursor:pointer}
+#review .tip{margin-top:8px}
+#review audio{display:block;width:100%;height:48px}
+.clip-links{padding:0 8px;font-size:15px}
+.clip-links button,.remove-score{color:#934020}
+.follow-page,#photo-page{position:relative;overflow:hidden;border-radius:10px}
+.follow-page{max-height:42svh;overflow:auto}
+#photo-page{cursor:crosshair;margin:10px 0;touch-action:manipulation}
+.follow-page img,#photo-page img{width:100%;height:auto}
+.follow-page i,#photo-page i{position:absolute;translate:-50% -50%;pointer-events:none;border-radius:50%;border:3px solid #ec7212;background:#ffcc3466;width:64px;aspect-ratio:1}
+#photo-page i{width:24px;display:grid;place-items:center;background:#fff0ac;border-width:2px;font-size:13px;font-style:normal}
+@media(min-width:940px){
+  dialog.coach{width:min(95vw,1080px)}
+  .coach .panel-content{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(310px,1fr);gap:22px}
+  .coach .controls{border-left:2px dashed #dfc796;padding-left:22px}
+  .coach .score-heading{font-size:18px}
+  .coach .pulses span{width:46px;height:46px;font-size:20px}
+  .coach .play-status{font-size:24px}
+  .coach.performing .panel-content{align-items:center}
+  .coach.performing .stand{min-height:330px}
+}
+@media(max-width:540px){
+  .coach .panel-content{padding:12px 12px 19px}
+  .coach .score-menu select{font-size:16px}
+  .coach .pulses span{width:32px;height:32px;font-size:16px}
+  .coach .score-heading{gap:3px;font-size:14px}
+  .coach .pulses{gap:3px}
+  .coach .play-status{font-size:18px}
+  .coach .sheet{padding:3px 1px}
+  .coach .panel-head{padding-block:6px}
+}
+@media(orientation:landscape) and (max-height:540px){
+  .coach.performing .panel-content{display:flex;gap:12px;align-items:center;padding:5px 12px}
+  .performing .stand{flex:1;min-height:0}
+  .performing .controls{width:140px}
+  .performing .score-heading,.performing .sheet{margin:3px 0}
+  .performing .staff{max-height:calc(46svh - 75px)}
+  .performing .panel-head{padding-block:1px}
+}
+
+.coach .panel-head h2:focus{outline:0}
+.follow-page i.single{width:34px}
+.pitch-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;text-align:center;gap:3px;margin:7px 0;font-size:15px}
+.pitch-grid button{flex-direction:column;gap:0;background:#fff2cb;border-radius:9px;border:1px solid #d9bd7f}
+.pitch-grid button small{color:var(--leaf);font-size:13px}
+#add-pitch{margin:8px 0}
+#add-pitch select{width:85px;margin-bottom:7px}
+#photo-page i{pointer-events:none}
+.coach details #photo-page{touch-action:manipulation}
+
+</style>
+  <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+</head>
+<body>
+  <!-- Interactive game, full-bleed world, centre navigation, solid actions, space, sand. -->
+  <header class="nav nav--centre">
+    <div class="wrap">
+      <a class="skip-link" href="#top">跳到练琴地图</a>
+      <button type="button" class="brand" data-action="home">
+        <img src="media/cello.webp" width="129" height="180" alt=""><span>大提琴<b>冒险岛</b></span>
+      </button>
+      <nav aria-label="主菜单" id="menu">
+        <button data-action="home" aria-current="page"><img src="media/map.webp" width="180" height="152" alt="">冒险地图</button>
+        <button data-action="studio"><img src="media/hut.webp" width="180" height="153" alt="">练习小屋</button>
+        <button data-action="library"><img src="media/book.webp" width="180" height="147" alt="">铃木曲目</button>
+        <button data-action="progress"><img src="media/cup.webp" width="180" height="167" alt="">成长记录</button>
+      </nav>
+      <div class="utilities">
+        <button data-action="progress" id="stars" aria-label="查看收集的星星"><img src="media/star.webp" width="180" height="175" alt=""><span>0</span></button>
+        <button data-action="mute" class="circle" id="sound-button" aria-label="关闭声音"></button>
+        <button data-action="parent" class="circle" id="settings" aria-label="家长设置" title="家长设置"></button>
+      </div>
+    </div>
+  </header>
+  <main id="top" tabindex="-1">
+    <section class="hero hero--photo" data-enter data-calm="left" aria-labelledby="hero-h">
+      <div class="world">
+        <img src="media/hill.webp" width="1672" height="941" class="hero__bg" id="land" alt="" fetchpriority="high">
+        <div id="chapter"></div>
+        <div id="trail"></div>
+        <button id="treasure" data-action="chest" aria-label="打开星星宝箱">
+          <span class="sparkles" aria-hidden="true"></span><img src="media/chest.webp" width="333" height="352" alt="">
+          <span class="tag">星星宝箱</span>
+        </button>
+      </div>
+      <div class="wrap quest-anchor">
+        <div class="hero-text paper" id="quest"></div>
+      </div>
+      <div id="quick" aria-label="练琴工具">
+        <button data-action="metronome"><img src="media/metro.webp" width="155" height="180" alt="">节拍器</button>
+        <button data-action="tuner"><img src="media/fork.webp" width="135" height="180" alt="">调音器</button>
+        <button data-action="duet"><img src="media/bird.webp" width="347" height="330" alt="">双人合奏</button>
+      </div>
+    </section>
+  </main>
+  <dialog id="panel" aria-labelledby="panel-title">
+    <div id="panel-body"></div>
+  </dialog>
+  <div role="status" id="toast"></div>
+  <noscript>请在浏览器中开启 JavaScript 来使用练琴地图。</noscript>
+  <script>
+// 第 1 册（修订版）曲序前加两项准备练习。每段练习音型均独立编写，小星星取传统主题首句。
+// 音高以科学音高记号表示，冒号后为拍数。音型是配套的热身素材。
+const CHAPTERS = [
+  { name:'风车草原', image:'hill', goal:'找准空弦，拉出第一句旋律' },
+  { name:'海风港湾', image:'lake', goal:'听清长短音，和同伴一起起弓' },
+  { name:'金叶森林', image:'autumn', goal:'稳定换弦，把旋律移到邻弦' },
+  { name:'星光城堡', image:'night', goal:'看指挥，数休止，练习合奏收尾' }
+];
+const LESSONS = [
+  ['认识四根弦','空弦准备','听辨四弦','空弦拉长音',4,'D3:2 D3:2 A3:2 A3:2',
+    '坐稳，双脚踩地，肩膀放松。照老师教的姿势，先拨一拨 D 弦和 A 弦。',
+    '会拉弓了就每个音慢拉两拍。先只拉 D 弦，再试 A 弦。还没学运弓就用拨弦。',
+    '能找到 D 弦和 A 弦，让每个音响两拍', '闭上眼，听哪根弦的声音更高。请孩子自己指给你看。'],
+  ['节奏小花园','节拍准备','长短节奏','短短长',4,'D3 D3 D3:2 A3 A3 A3:2',
+    '拍手念「走、走、慢慢」。慢慢要占满两拍。',
+    '在 D 弦上试短、短、长。停下来再换到 A 弦。换弦前先想好弓要去哪儿。',
+    '长音能等满两拍，下一组没有抢拍','一起数到四，在第四拍轻轻点头，听长音有没有留住。'],
+  ['小星星','Twinkle, Twinkle, Little Star Variations','换弦与按指','小星星第一句',4,'D3 D3 A3 A3 B3 B3 A3:2',
+    '先唱「一闪一闪亮晶晶」。D 弦空弦起步，唱到第三个音时换到 A 弦。',
+    '先练 D、D、A、A，再加 A 弦一指的 B。最后的 A 留两拍。变奏节奏按老师布置的来。',
+    '在第三个音换弦，最后一个音拉满两拍','唱第一句让孩子接着拉。只听换弦这一点，成功一次就指出来。'],
+  ['法国民歌','French Folk Song','三拍律动','三拍摇摆',3,'D3 E3 Fs3 G3:2 Fs3 E3:3',
+    '轻轻左右摇，数「一、二、三」。每次到一，都把身体摇回原处。',
+    '在书上找一处长音，先唱出它占的拍数。再拉前后各一小节，弓慢慢走。',
+    '每组三拍都数得匀，长音不缩短','陪孩子轻拍每小节的第一拍，让他把另外两拍数出来。'],
+  ['划小船','Lightly Row','音程跳进','跳音找邻居',4,'A3 Fs3 G3 E3 Fs3 D3 D3:2',
+    '把热身里的音两个一组唱出来。听声音是向上走，还是向下跳。',
+    '请在谱上圈出一个跳得远的地方。先把手指准备好，再用慢弓把两个音连起来。',
+    '遇到跳进也能按原来的拍子走','把难的两个音当作一对。孩子拉稳后，试着前后各加一个音。'],
+  ['风之歌','Song of the Wind','轻巧换弦','弓尖小风车',4,'D3 Fs3 A3 G3 Fs3 E3 D3:2',
+    '先把弓放到下一根弦，再开始拉。每换一次弦，就让右肩松一下。',
+    '找出老师画出的换弦处。先停着换两次，再慢慢连起来。弓用哪一段听老师的。',
+    '换弦时没有多带响旁边的弦','请孩子挑一次最干净的换弦，说说右臂做了什么。'],
+  ['告诉罗迪阿姨','Go Tell Aunt Rhody','乐句问答','旋律接龙',4,'Fs3 E3 D3:2 E3 Fs3 A3:2',
+    '听一遍录音，找到像在问话的乐句。轻声哼出它的结尾。',
+    '家人先唱上一句，你拉下一句。第二次交换，数好拍子再接上。',
+    '能听完前一句，在下一句第一拍接上','唱完后用眼神提示进入。熟练后，试一次只给眼神。'],
+  ['来吧小朋友','O Come, Little Children','弱起与预备','提前数一数',4,'D3 E3 Fs3 A3 G3 Fs3 E3:2',
+    '听录音时，拍出稳稳的强拍。试着在拍手前先吸一口气。',
+    '和老师确认曲子从哪一拍开始。请家人数预备拍，只练开头到第一个强拍，再接下一小节。',
+    '能先数拍，再从谱上标的那一拍开始','请老师把预备拍写在谱上。和孩子一起点头，发出无声的开始信号。'],
+  ['五月之歌','May Song','附点节奏','长短脚印',4,'D3:1.5 E3:0.5 Fs3 A3 G3:1.5 Fs3:0.5 E3:2',
+    '先拍四下均匀的小拍，前三下连着念「长」，第四下念「短」。',
+    '找书里的附点四分音符和八分音符，先在空弦上拉出长、短，再放回原来的音高。',
+    '长音占三个半拍，短音占一个半拍','把一拍分成两小格，边指边念「一、嗒、二、嗒」，短音落在最后一格。'],
+  ['快板','Allegro','起音与停顿','轻轻停弓',4,'D3 D3 Fs3:2 E3 E3 D3:2',
+    '做个指挥游戏。看到手掌打开就开始，看到手握起来就停住。',
+    '慢拉老师指定的一句，短音之间有空隙。遇到停顿时，眼睛抬起来等下一个信号。',
+    '能听清短音之间的空隙，停住时也看指挥','和孩子换角色，让他指挥你开始和停止。'],
+  ['D大调无穷动','Perpetual Motion in D Major','均匀分弓','八个小脚步',4,'D3:0.5 E3:0.5 Fs3:0.5 G3:0.5 A3:0.5 G3:0.5 Fs3:0.5 E3:0.5',
+    '先把一拍平分成两下，拍手念「跑跑、跑跑」。',
+    '翻到老师指定的两小节。先每拍拉一个音，再试一拍两个音，弓走一样远。',
+    '八个音走得一样稳，后四个没有加速','轻声数大拍，听第二个音是否正好在两个大拍中间。'],
+  ['G大调无穷动','Perpetual Motion in G Major','移到低弦','低弦小脚步',4,'G2:0.5 A2:0.5 B2:0.5 C3:0.5 D3:0.5 C3:0.5 B2:0.5 A2:0.5',
+    '听 D 弦和 G 弦。把上一站的小脚步挪到低一根弦试试。',
+    '先用手指出 G 大调版本的第一句用到了哪些弦，再分组慢拉。换弦时手臂跟到新的高度。',
+    '换到低弦后还能保持原来的节拍','请孩子演示同一组指法在两组弦上的声音差别。'],
+  ['很久很久以前','Long, Long Ago','乐句与弓速','一口气唱完',4,'G2:2 A2 B2 C3:2 B2:2',
+    '听一句，唱一句。在想换气的位置用手画个小逗号。',
+    '在谱上找一句长旋律。先在空弦练习长音用多少弓，再拉这句话，句尾轻轻收住。',
+    '一句结束前还有弓可用，尾音轻轻收住','听完一句再说话。请孩子选最像唱歌的那次。'],
+  ['小快板','Allegretto','重音与弹性','轻快舞步',4,'G2 B2 A2 G2 D3:2 G2:2',
+    '用脚尖点出大拍，手心轻拍小拍，听听哪一下更有力。',
+    '请老师标出重音。放慢速度，给那一个音多一点弓速，再轻轻离开它。',
+    '能让重音被听见，又不把下一拍拖慢','背对孩子听一遍，看你们挑出的重音是不是同一个。'],
+  ['小行板','Andantino','音量变化','远近回声',4,'D3 E3 Fs3:2 D3 E3 Fs3:2',
+    '唱两遍相同的旋律。第一遍送到窗边，第二遍只唱给身边的人。',
+    '在书上找一句短旋律，用老师教的弓速变化拉出两种音量。肩膀一直放松。',
+    '两次音量不同，速度一样','请孩子不说答案，拉给你听，猜哪一次是远处的回声。'],
+  ['利戈东舞曲','Rigadoon','舞曲脉搏','领舞的脚步',4,'G2 D3 B2 D3 C3 B2 A2:2',
+    '把热身的音按两拍一组轻轻踏出来，第一拍稍重。',
+    '在谱上找到老师指定的舞句。先慢速拨弦把节奏走稳，再加弓。每一句开头一起点头。',
+    '每次都能和伙伴一起进入舞句','先跟着拍子走两步，再坐下拉同样的节奏。'],
+  ['练习曲','Etude','指序与连接','手指过小桥',4,'G2 A2 B2 C3 D3 E3 Fs3 G3',
+    '先把手指顺序念一遍。找一处跨弦的地方，想好新弦上的第一个音。',
+    '把书里最难的一小节分成前后两半。各拉一次，连接时再多拉下一小节的第一个音。',
+    '两小节的接缝处也能稳稳走拍','从难点前一个音开始，拉到难点后一个音就先停。'],
+  ['快乐的农夫','The Happy Farmer','旋律与伴奏','伙伴合奏',4,'C2 G2 E2 G2 F2 E2 D2:2',
+    '先听旋律，再听伴奏。试着只哼出大提琴的那一条线。',
+    '家人轻拍大拍，你拉老师指定的短句。乐团练习时，听到别人的声音也保持自己的节奏。',
+    '能听见伙伴的拍子，同时继续自己的旋律','轻拍两小节后停拍一小节，再回来，听孩子的拍子还在不在。'],
+  ['C大调小步舞曲','Minuet in C','三拍与呼吸','三拍小舞会',3,'C3 D3 E3 F3:2 E3 D3:3',
+    '轻轻画一个大圈，数三拍回到起点。再听一遍热身。',
+    '挑一个三拍的乐句，先唱再拉。第一拍稍稳，第二、三拍轻些，句尾一起呼吸。',
+    '每组三拍都稳，第三拍没有变短','轻指第一拍，第二和第三拍交给孩子自己数。'],
+  ['小步舞曲第2首','Minuet No. 2','舞台合奏','谢幕三拍',3,'G2 B2 D3 E3:2 D3 G2:3',
+    '请家人当指挥。看抬手预备，一边数三拍，一边想好第一个音。',
+    '用老师指定的一段做家庭演出。拉错一个音先跟住大拍。最后看指挥的手一起收弓。',
+    '看清开始和结束的手势，能跟住三拍','先夸一个听得见的进步，再请孩子自己选一首最想保留的返场曲。']
+].map(([name,en,focus,task,meter,pattern,prepare,practice,goal,parent],id)=>({
+  id,name,en,focus,task,meter,pattern,prepare,practice,goal,parent,
+  chapter:Math.floor(id/5), number:id+1,
+  book:id<2?'入门准备':'第 1 册 · 第 '+(id-1)+' 首'
+}));
+const STRINGS = ['C2','G2','D3','A3'];
+const STRINGS_CN = ['哆','嗦','来','拉'];
+const POSITION = [
+ ['C2','D2','Ds2','E2','F2'], ['G2','A2','As2','B2','C3'],
+ ['D3','E3','F3','Fs3','G3'], ['A3','B3','C4','Cs4','D4']
+];
+const keyName = n=>n.slice(0,-1).replace('s','♯');
+const pitch = n=>12*(1+Number(n.slice(-1))) + ['C','Cs','D','Ds','E','F','Fs','G','Gs','A','As','B'].indexOf(n.slice(0,-1));
+const hz = n=>440*2**((pitch(n)-69)/12);
+const notePosition = n=> {
+  const row=POSITION.find(r=>r.includes(n));
+  return {s:row[0][0],f:row.indexOf(n)};
+};
+const decodeNotes = pattern=>pattern.split(' ').map(entry=>{
+  const [n,d=1]=entry.split(':');
+  return {n,d:Number(d),...notePosition(n)};
+});
+function taskNames(id) {
+  return [id===0?'听音找琴弦':id===1?'听音分高低':'听音与复习','节奏守花园',LESSONS[id].task];
+}
+
+</script>
+  <script>
+// The transport uses the audio clock. UI callbacks follow the same beat times.
+const Sound = (() => {
+  let ctx, bus, frame, active = new Set(), muted = false;
+  const samples = new Map();
+  function ready() {
+    if (!ctx) {
+      const Context=window.AudioContext||window.webkitAudioContext;
+      if (!Context) return;
+      ctx=new Context();
+      bus=ctx.createGain(); bus.connect(ctx.destination); bus.gain.value=muted?0:0.74;
+    }
+    if (ctx.state==='suspended') ctx.resume().catch(()=>{});
+    return ctx;
+  }
+  let warming=false;
+  function warm(){
+    if(!ready()||warming)return;
+    warming=true;
+    function decode(recordings){
+      for(const [note,b64] of Object.entries(recordings)){
+        const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+        ctx.decodeAudioData(bytes.buffer).then(s=>samples.set(note,s)).catch(()=>{});
+      }
+    }
+    const packed=document.getElementById('cello-audio');
+    if(packed){decode(JSON.parse(packed.textContent));return}
+    const tag=document.createElement('script');
+    tag.src='media/cello.js';tag.onload=()=>decode(CELLO);
+    tag.onerror=()=>{warming=false};
+    document.head.append(tag);
+  }
+  function mute(value){
+    muted=value;
+    if (bus) bus.gain.setTargetAtTime(muted?0:0.74,ctx.currentTime,0.008);
+  }
+  function now(){return ctx?ctx.currentTime:performance.now()/1000;}
+  function stop(){
+    cancelAnimationFrame(frame);
+    for (const node of active) {
+      try { node.stop(); } catch {}
+    }
+    active.clear();
+  }
+  function start(src,t,duration,gain=0.5,attack=0.01,release=0.085,offset=0) {
+    const g=ctx.createGain();
+    src.connect(g);g.connect(bus);
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(gain,t+Math.min(attack,duration/4));
+    g.gain.setValueAtTime(gain,t+Math.max(duration*0.65,duration-release));
+    g.gain.linearRampToValueAtTime(0,t+duration);
+    active.add(src);
+    src.onended=()=>{active.delete(src);src.disconnect();g.disconnect()};
+    src.start(t,offset); src.stop(t+duration+0.01);
+  }
+  function sine(f,t,dur,level,type='sine'){
+    if(!ctx) return;
+    const o=ctx.createOscillator(); o.type=type; o.frequency.value=f;
+    start(o,t,dur,level,0.004,dur*0.6);
+  }
+  function cello(n,t=now(),d=1.35){
+    if(!ctx) return;
+    // The E2 recording in the source is flat. Transpose the F2 sample down for this note.
+    let key = samples.has(n)?n:({E2:'F2',Ds2:'D2',As2:'A2'})[n];
+    if(!samples.has(key)) {
+      [0.24,0.14,0.075,0.04,0.02].forEach((a,i)=>sine(hz(n)*(i+1),t,d,a));
+      return;
+    }
+    const s=ctx.createBufferSource();
+    s.buffer=samples.get(key);
+    s.playbackRate.value=hz(n)/hz(key);
+    if(d>s.buffer.duration-0.2) {
+      s.loop=true;
+      s.loopStart=0.65; s.loopEnd=0.65+Math.round(hz(key))/hz(key);
+    }
+    start(s,t,d,({G3:0.72,D4:0.82}[n]||0.49),0.016,0.095,0.024);
+  }
+  function reference(n){
+    ready();stop();const t=now();
+    [0.27,0.14,0.08].forEach((a,i)=>sine(hz(n)*(i+1),t,3,a));
+  }
+  function tick(t=now(),accent=false){
+    sine(accent?1350:900,t,0.068,0.24);
+    sine(accent?710:460,t,0.075,0.14,'triangle');
+  }
+  function reward(big=false){
+    ready();
+    if(muted)return;
+    (big?[523.25,659.25,784,1046.5]:[659.25,987.77]).forEach((f,i)=>sine(f,now()+i*0.11,0.23,0.14));
+  }
+  // Schedule in a short look-ahead window, even for a very long metronome session.
+  function play(events,length,onEnd,repeat=false){
+    ready();stop();
+    const base=now()+0.12, pending=[];
+    let cursor=0, cycle=0;
+    const rows=events.slice().sort((a,b)=>a.t-b.t);
+    function draw(){
+      const clock=now();
+      while (rows[cursor] && base+cycle*length+rows[cursor].t<=clock+0.14){
+        const e=rows[cursor++], at=base+cycle*length+e.t;
+        if(at>=clock-0.055 && e.sound)e.sound(Math.max(clock,at));
+        if(e.ui)pending.push([at,e.ui]);
+        if(repeat && cursor===rows.length){cycle++;cursor=0}
+      }
+      while(pending.length && pending[0][0]<=clock+0.008)pending.shift()[1]();
+      if(!repeat && clock>=base+length){onEnd?.();return}
+      frame=requestAnimationFrame(draw);
+    }
+    draw(); return base;
+  }
+  return {ready,warm,stop,mute,now,play,reference,cello,tick,sine,reward};
+})();
+
+// Normalized autocorrelation. Choose the earliest strong peak to reduce octave errors.
+function frequencyOf(data,rate) {
+  const min=Math.floor(rate/345),max=Math.ceil(rate/50),N=data.length-max;
+  let energy=0;
+  for (let i=0;i<N;i++)energy+=data[i]*data[i];
+  if(energy/N<0.000035)return 0;
+  const score=new Float32Array(max+1);
+  let best=0;
+  for(let tau=min;tau<=max;tau++){
+    let dot=0,b=0;
+    for(let i=0;i<N;i+=2){const v=data[i+tau];dot+=data[i]*v;b+=v*v}
+    score[tau]=2*dot/(energy/2+b);
+    if(score[tau]>best)best=score[tau];
+  }
+  if(best<0.73)return 0;
+  for(let i=min+1;i<max;i++){
+    const a=score[i-1],b=score[i],c=score[i+1];
+    if(b>=best*0.92 && b>a && b>=c)return rate/(i+0.5*(a-c)/(a-2*b+c));
+  }
+  return 0;
+}
+
+</script>
+  <script>
+'use strict';
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const asset=n=>'media/'+n+'.webp';
+const sizes={fox:[316,352],phones:[178,180],drum:[162,180],cello:[129,180],bird:[347,330],flower:[315,347],cloud:[343,330]};
+const art=(n,cls='')=>{
+  const [w,h]=sizes[n]||[180,180];
+  return '<img alt="" width="'+w+'" height="'+h+'" class="'+cls+'" src="'+asset(n)+'">';
+};
+const escapeHTML=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const paths={
+  back:'<path d="M15 5l-7 7 7 7"/>',next:'<path d="M9 5l7 7-7 7"/>',
+  down:'<path d="M5 9l7 7 7-7"/>',
+  x:'<path d="m6 6 12 12M6 18 18 6"/>',
+  sound:'<path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/><path d="M16 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+  silent:'<path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/><path d="m16.5 9 5.5 6m-5.5 0 5.5-6"/>',
+  settings:'<path fill="currentColor" fill-rule="evenodd" stroke="none" d="M9.2 1.7q2.8-1 5.6 0l.6 2.5 2.1.9 2.4-1.2q2 1.8 2.5 4.6l-2 1.7v3.6l2 1.7q-.5 2.8-2.5 4.6l-2.4-1.2-2.1.9-.6 2.5q-2.8 1-5.6 0l-.6-2.5-2.1-.9-2.4 1.2q-2-1.8-2.5-4.6l2-1.7v-3.6l-2-1.7q.5-2.8 2.5-4.6l2.4 1.2 2.1-.9ZM12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6.8V12l3.2 1.9"/>',
+  check:'<path d="m4.5 12.5 5 5L20 6.8" stroke-width="3.5"/>',
+  play:'<path fill="currentColor" stroke="none" d="M5 4.5C5 2.7 6.8 2 8.3 2.8l12 7.4a2.1 2.1 0 0 1 0 3.6l-12 7.4C6.8 22 5 21.3 5 19.5Z"/>',
+  stop:'<rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/>',
+  book:'<path d="M12 6q-5-3-10-1v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/>',
+  note:'<path d="M9 17V6l11-2v11M9 10l11-2"/><ellipse cx="6" cy="17" rx="3" ry="2.5" fill="currentColor"/><ellipse cx="17" cy="15" rx="3" ry="2.5" fill="currentColor"/>',
+  lock:'<path stroke-width="3" d="M6.5 11V8C6.5.7 17.5.7 17.5 8v3"/><rect x="3.5" y="10" width="17" height="12" rx="3" stroke="none" fill="currentColor"/><path d="M12 15v2.5" stroke="#fbf9e8" stroke-width="2.6"/><circle stroke="none" fill="#fbf9e8" cx="12" cy="15" r="1.9"/>',
+  refresh:'<path d="M4 11a8 8 0 1 1 1 5M4 5v6h6"/>',
+  plus:'<path d="M5 12h14M12 5v14"/>',minus:'<path d="M5 12h14"/>'
+};
+function icon(name,width=22){
+  return `<svg aria-hidden="true" viewBox="0 0 24 24" width="${width}" height="${width}" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none">${paths[name]}</svg>`;
+}
+const key='cello-adventure.v1';
+const day=(date=new Date())=>[date.getFullYear(),date.getMonth()+1,date.getDate()].map(i=>String(i).padStart(2,'0')).join('-');
+let data={lesson:0,reach:0,minutes:10,log:{},mastered:[],muted:false,bpm:60,meter:4,partner:'fox',note:'',school:'',awards:[],goals:{}};
+let stored=true;
+try{Object.assign(data,JSON.parse(localStorage.getItem(key)||'{}'));}catch{stored=false}
+let shown=data.lesson, chapter=LESSONS[shown].chapter;
+const panel=$('#panel');
+let toastTimer,lastDay=day(),leave=()=>{},onHidden=()=>{},returnTo=null,screen=0;
+const actions={};
+function save(){
+  try{localStorage.setItem(key,JSON.stringify(data))}
+  catch{stored=false;toast('浏览器无法保存，进度会保留到本次关闭前。')}
+}
+function toast(text){
+  const el=$('#toast');
+  (panel.open?panel:document.body).append(el);
+  el.textContent=text;el.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2600);
+}
+const taskLog=(id,date=day())=>data.log[date]?.[id]||[];
+const countDay=date=>Object.values(data.log[date]||{}).reduce((sum,log)=>sum+log.length,0);
+const stars=()=>Object.keys(data.log).reduce((total,date)=>total+countDay(date),0);
+const mastered=id=>data.mastered.includes(id);
+const unlocked=id=>id<=Math.max(data.reach,data.lesson)||mastered(id)||mastered(id-1);
+const times=()=>({6:[1,2,3],10:[2,3,5],15:[3,4,8]})[data.minutes];
+const chapterLabel=i=>'第'+'一二三四'[i]+'章';
+const lessonTag=id=>id<2?'准备 '+(id+1):'第 '+(id-1)+' 首';
+const achievements=[
+  {need:1,name:'小小萌芽',image:'seed',desc:'收集第一颗星'},
+  {need:3,name:'花园伙伴',image:'flower',desc:'解锁小花伙伴'},
+  {need:6,name:'蓝鸟伙伴',image:'bird',desc:'解锁蓝鸟伙伴'},
+  {need:12,name:'雷云伙伴',image:'cloud',desc:'解锁雷云伙伴'},
+  {need:24,name:'森林宝石',image:'gem',desc:'收集 24 颗星'},
+  {need:60,name:'闪亮乐手',image:'cup',desc:'收集 60 颗星'}
+];
+function soundUI(){
+  Sound.mute(data.muted);
+  const el=$('#sound-button');
+  el.innerHTML=icon(data.muted?'silent':'sound',24);
+  el.title=data.muted?'打开声音':'关闭声音';el.setAttribute('aria-label',el.title);
+  if(data.muted)window.speechSynthesis?.cancel();
+}
+function setSound(){
+  data.muted=!data.muted;soundUI();save();
+  if(!data.muted)Sound.reward();else toast('已关闭声音');
+}
+function listenReady(){
+  if(data.muted){data.muted=false;save();soundUI();toast('已为听音打开声音')}
+  if(!Sound.ready()){toast('浏览器无法播放，请家人示范。');return false}
+  return true;
+}
+const points=[[38.2,71],[48.3,49],[60.1,64],[70.6,44.8],[85.3,37.8]];
+const shortNames={0:'空弦启程',1:'节奏花园',5:'风之歌',6:'罗迪阿姨',7:'来吧小朋友',10:'无穷动 · D',11:'无穷动 · G',12:'很久以前',18:'小步舞曲',19:'小步舞曲 Ⅱ'};
+function render() {
+  lastDay=day();
+  soundUI();$('#settings').innerHTML=icon('settings',26);
+  $('#stars span').textContent=stars();
+  $('#stars').setAttribute('aria-label',stars()+' 颗星，查看成长记录');
+  $('#treasure').classList.toggle('has-gift',achievements.some(a=>a.need<=stars()&&!data.awards.includes(a.need)));
+  $('#land').src=asset(CHAPTERS[chapter].image);
+  $('#chapter').innerHTML=`<button class="round-nav" data-action="prev" aria-label="上一章">${icon('back')}</button>
+    <button class="sign" data-action="chapters" aria-label="切换章节，当前${chapterLabel(chapter)}${CHAPTERS[chapter].name}">
+    <span>${chapterLabel(chapter)}</span><i>·</i>${CHAPTERS[chapter].name}</button>
+    <button class="round-nav" data-action="next" aria-label="下一章">${icon('next')}</button>`;
+  const path='M382 710 C485 696 399 504 483 490 S520 657 601 640 S617 463 706 448 S787 325 853 378';
+  const route=`<svg class="route" aria-hidden="true" width="100%" height="100%" viewBox="0 0 1000 1000" preserveAspectRatio="none" fill="none">
+    <path d="${path}" vector-effect="non-scaling-stroke"/><path d="${path}" vector-effect="non-scaling-stroke"/></svg>`;
+  $('#trail').innerHTML=route+points.map(([x,y],i)=>{
+    const id=5*chapter+i, lesson=LESSONS[id], active=id===shown, open=unlocked(id);
+    const name=shortNames[id]||lesson.name;
+    const symbol=!open?icon('lock',32):mastered(id)?icon('check',34):id+1;
+    return `<button class="node ${open?'open':''} ${active?'selected':''} ${mastered(id)?'passed':''} node${i}" style="left:${x}%;top:${y}%"
+      data-action="level" data-id="${id}" aria-label="第 ${id+1} 关，${lesson.name}，${open?(mastered(id)?'已达标':'去练琴'):'查看解锁方法'}">
+      ${active&&open?art(data.partner,'hero-fox'):''}
+      <span class="coin">${symbol}</span>
+      <span class="tag">${name}</span>
+    </button>`;
+  }).join('');
+  const l=LESSONS[shown],done=taskLog(shown),isOpen=unlocked(shown),completed=done.length===3;
+  const ribbon=isOpen?(completed?'今日完成':'今日任务'):'关卡预览';
+  const go=isOpen?(completed?(mastered(shown)?'查看成果':'再试一遍'):(done.length?'继续练琴':'开始练琴')):'查看关卡';
+  $('#quest').innerHTML=`<div class="ribbon"><span>${ribbon}</span></div>
+    <div class="hero__text">
+      <h1 id="hero-h" class="${l.name.length>=6?'long':''}">${l.name}</h1>
+      <p class="hero__lead">${icon('book',17)}铃木第 1 册<em></em>${icon('clock',17)}${data.minutes} 分钟</p>
+      <div class="tasks">${taskNames(shown).map((v,i)=>`<button class="task ${done.includes(i)?'done':''}" data-action="task" data-id="${i}">
+        ${art(['phones','drum','cello'][i])}<span>${v}</span><small>${times()[i]} 分钟</small><i>${done.includes(i)?icon('check',16):''}</i></button>`).join('')}</div>
+      <div class="btn-row"><button data-action="go" class="btn btn--primary start">${icon(isOpen?'play':'lock',24)}${go}</button></div>
+    </div>`;
+}
+function newScreen(){
+  screen++;leave();leave=()=>{};onHidden=()=>{};
+  Sound.stop();window.speechSynthesis?.cancel();
+  $('#toast').classList.remove('show');
+}
+function closePanel(){
+  newScreen();if(panel.open)panel.close();
+  document.body.append($('#toast'));
+  document.body.classList.remove('modal');
+  $('#menu [aria-current]')?.removeAttribute('aria-current');
+  $('#menu button').setAttribute('aria-current','page');
+  if(day()!==lastDay)render();
+}
+function show(title,content,{back,kind='',section,aside=''}={}){
+  newScreen();returnTo=back||null;
+  if(section){
+    $('#menu [aria-current]')?.removeAttribute('aria-current');
+    $('#menu [data-action="'+section+'"]')?.setAttribute('aria-current','page');
+  }
+  panel.className=kind;
+  $('#panel-body').innerHTML=`<div class="panel-head">
+    ${back?`<button class="circle" data-action="back" aria-label="返回">${icon('back')}</button>`:''}
+    <h2 tabindex="-1" id="panel-title">${title}</h2>${aside}
+    <button data-action="close" class="circle close" aria-label="关闭">${icon('x',25)}</button>
+    </div><div class="panel-content">${content}</div>`;
+  document.body.classList.add('modal');
+  if(!panel.open)panel.showModal();
+  panel.scrollTop=0;$('#panel-title').focus({preventScroll:true});
+}
+const button=(label,action,style='minor',attrs='')=>`<button class="${style}" data-action="${action}" ${attrs}>${label}</button>`;
+const primary=(label,action,attrs='')=>button(label,action,'btn btn--primary',attrs);
+const row=(title,desc,img,action,id=0)=>`<button class="list-row" data-action="${action}" data-id="${id}">${img?art(img):''}<span><b>${title}</b><small>${desc}</small></span>${icon('next',20)}</button>`;
+function selectLesson(id){
+  data.reach=Math.max(data.reach,data.lesson,id);
+  data.lesson=id;shown=id;chapter=LESSONS[id].chapter;
+  save();closePanel();render();
+}
+function previewChapter(i){
+  chapter=(i+4)%4;
+  shown=LESSONS[data.lesson].chapter===chapter?data.lesson:chapter*5;
+  closePanel();render();
+}
+function chapters(){
+  show('冒险地图',CHAPTERS.map((ch,i)=>row(chapterLabel(i)+' · '+ch.name,ch.goal,ch.image,'chapter',i)).join(''),{kind:'chapter-list'});
+}
+function overview(id,fromBook=false){
+  const l=LESSONS[id],open=unlocked(id);
+  show(l.name,`<div class="center">${art(open?'friend':'book','mascot')}
+    <div class="kicker">${l.book} · ${l.focus}</div><p>${l.en}</p></div>
+    <div class="tip"><b>这关怎么练</b><p>${l.practice}</p></div>
+    <div class="tip green"><b>过关目标</b><p>${l.goal}。</p></div>
+    ${button('<i class="mic-dot"></i>跟谱录音','coach','minor coach-entry','data-id="'+id+'"')}
+    ${open?'':`<p>完成第 ${id} 关的目标就能解锁。老师已经教过这首曲子？家长可以直接选为起点。</p>`}
+    <div class="buttons">${open?primary('去练这一关','select','data-id="'+id+'"'):primary('回到当前关','home')}${!open?button('家长选择起点','choose','minor','data-id="'+id+'"'):''}</div>`,
+    {back:fromBook?library:null});
+}
+function library(){
+  show('铃木曲目',`<p class="sub">第 1 册 · 修订版　按老师教的曲目选起点。</p>
+    ${CHAPTERS.map((ch,i)=>`<h3 class="group-title">${chapterLabel(i)} · ${ch.name}</h3>
+      ${LESSONS.filter(l=>l.chapter===i).map(l=>`<button class="list-row book-row ${data.lesson===l.id?'current':''}" data-action="overview" data-id="${l.id}">
+       <i class="number">${l.id<2?art('seed'):l.id-1}</i><span><b>${l.name} ${data.lesson===l.id?'<em>正在练</em>':''}</b><small>${l.en}</small></span>
+       ${mastered(l.id)?icon('check'):icon('next',20)}</button>`).join('')}`).join('')}`,{section:'library'});
+}
+function parent(initial=data.lesson){
+  const opts=LESSONS.map(l=>`<option value="${l.id}" ${initial===l.id?'selected':''}>${lessonTag(l.id)} · ${l.name}</option>`).join('');
+  show('家长设置',`<div class="field"><label for="start-point">老师正在教哪一首？</label><select id="start-point">${opts}</select>
+    <small>可直接跳到新起点，保留原有星星和记录。</small></div>
+    <div class="field"><label for="minutes">每天建议练多久？</label><select id="minutes">${[6,10,15].map(i=>`<option value="${i}" ${data.minutes===i?'selected':''}>${i} 分钟${i===10?' · 日常':i===6?' · 轻松':' · 分段练'}</option>`).join('')}</select></div>
+    <div class="field"><label for="note">老师这周提醒的一件事</label><input id="note" maxlength="60" placeholder="例如，换弦前先停稳弓" value="${escapeHTML(data.note)}"></div>
+    <div class="field"><label for="school">学校乐团作业</label><input id="school" maxlength="80" placeholder="例如，第 8 至 12 小节，先休息两小节" value="${escapeHTML(data.school)}"></div>
+    <div class="buttons">${primary('保存并回地图','save')}</div>
+    <details open><summary>陪练路线</summary>
+      <p>先和孩子听老师指定的正版录音，哼一句。每天复习一个熟悉的乐句，再挑一处难点，慢到可以轻松做对。</p>
+      <p>第一次只做听音也可以。分两三次练，累了就休息。一次只提一个要求，先说出具体的进步。</p>
+      <p>每关先听、再打拍、最后拿琴拉。能在两次不同的练习中做到目标，再和老师商量换曲。第二天可以继续同一关，星星会重新亮起。</p>
+      <p>每周试一次双人合奏。排练前打开练习小屋里的乐团排练，先数空拍再拉学校的分谱。</p>
+      <p>坐姿、琴的尺寸、弓法和指法请老师当面确认。琴弦由熟悉调弦的成人调整。</p>
+    </details>
+    <details><summary>教材、声音与隐私</summary><p>按 <a href="https://www.alfred.com/products/suzuki-cello-school-volume-1-00-0479s" target="_blank" rel="noopener">Alfred 第 1 册修订版</a>排列，译名可能不同。参考<a href="https://suzukiassociation.org/journalarticle/creating-the-suzuki-environment/" target="_blank" rel="noopener">铃木协会的陪练建议</a>。短音型供课前练习，完整曲谱与录音请用自己的教材。</p><p>大提琴单音采样由 flcellogrl 录制，经 Nicholas Brosowsky 整理，来自 <a href="https://github.com/nbrosowsky/tonejs-instruments" target="_blank" rel="noopener">tonejs-instruments</a>，使用 <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a> 许可。网页按节奏截取、移调。中文字体为资源圆体。</p>
+    <p>${stored?'练习记录和作业存在当前浏览器，清除站点数据会删除记录。':'当前无法持久保存记录。'}调音器和跟谱录音在你允许后使用麦克风。调音器不录音。跟谱录音仅在本机分析，离开练习窗口即清除，想保留请先下载。导入的谱子只保存在本浏览器，可随时移除。谱子和录音都不会上传。</p></details>`);
+}
+function progress(){
+  const days=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d});
+  const all=Object.keys(data.log).sort().reverse();
+  show('成长记录',`<div class="stats">${[[stars(),'颗星星'],[all.length,'天练琴'],[data.mastered.length,'关达标']].map(([v,k])=>`<div><strong>${v}</strong>${k}</div>`).join('')}</div>
+    <h3>最近七天</h3>
+    <div class="week">${days.map(d=>`<div><small>${d.getMonth()+1}/${d.getDate()}</small>${art('star',countDay(day(d))?'':'faded')}<b>${countDay(day(d))}</b></div>`).join('')}</div>
+    ${row('星星宝箱','收集星星，换个地图伙伴','chest','chest')}
+    <h3>练琴足迹</h3>${all.length?all.map(date=>`<details><summary>${date}　·　${countDay(date)} 颗星</summary>${Object.entries(data.log[date]).map(([id,tasks])=>`<p><b>${LESSONS[id].name}</b><br>${tasks.map(i=>taskNames(+id)[i]).join('、')}</p>`).join('')}</details>`).join(''):'<p>今天试试听音，找到第一根弦就出发。</p>'}
+    <div class="buttons">${primary('回到练琴地图','home')}</div>`,{section:'progress'});
+}
+function chest(){
+  const total=stars(), fresh=achievements.filter(a=>a.need<=total&&!data.awards.includes(a.need));
+  if(fresh.length){data.awards.push(...fresh.map(a=>a.need)); save();render()}
+  const partners=['fox','flower','bird','cloud'];
+  show('星星宝箱',`<div class="center">${art('chest','prize')}
+    <h3>${fresh.length?'新发现 · '+fresh.map(a=>a.name).join('、'):'已经收集 '+total+' 颗星'}</h3>
+    <p>每天每关的每个任务都能点亮一颗星。</p></div>
+    <div class="badges">${achievements.map(a=>`<div class="${a.need>total?'locked':''}">${art(a.image)}<b>${a.name}</b><small>${a.need>total?'还差 '+(a.need-total)+' 颗星':a.desc}</small></div>`).join('')}</div>
+    <h3>选择地图伙伴</h3><div class="choices">${partners.map((name,i)=>`<button data-action="equip" data-name="${name}" aria-label="${['狐狸','小花','蓝鸟','雷云'][i]}" aria-pressed="${name===data.partner}" ${i&&total<achievements[i].need?'disabled':''}>${art(name)}</button>`).join('')}</div>
+    <div class="buttons">${primary('回到地图','close')}</div>`,{back:progress});
+  if(fresh.length) Sound.reward(true);
+}
+function go(id=shown,task){
+  if(!unlocked(id))return overview(id);
+  if(data.lesson!==id)selectLesson(id);
+  if(task===undefined)task=[0,1,2].find(i=>!taskLog(id).includes(i));
+  if(task===undefined)return mastered(id)?summary(id):bow(id);
+  [ear,garden,bow][task](id);
+}
+function complete(id,index,passed=false){
+  const date=day();
+  data.log[date]??={};data.log[date][id]??=[];
+  const done=taskLog(id),newStar=!done.includes(index);
+  if(newStar)done.push(index);
+  if(index===2)data.goals[id]={date,passed};
+  if(done.length===3 && data.goals[id]?.date===date && data.goals[id].passed && !mastered(id))data.mastered.push(id);
+  save();render();
+  if(done.length===3)summary(id);
+  else {
+    const next=[0,1,2].find(i=>!done.includes(i));
+    show('练习足迹',`<div class="center">${art('star','prize')}<h3>${newStar?'点亮一颗星':'又练了一遍'}</h3>
+      <p>${taskNames(id)[index]} · 今天已完成 ${done.length} / 3</p>
+      <p>${index===0?'动一动手腕，准备打拍。':index===1?'放松肩膀，准备好大提琴。':'喝口水，歇一会儿吧。'}</p></div>
+      <div class="buttons">${primary('下一步 · '+taskNames(id)[next],'task','data-id="'+next+'"')}${button('先休息','close')}</div>`,{kind:'compact'});
+  }
+  Sound.reward(true);
+}
+function summary(id){
+  const l=LESSONS[id],ok=mastered(id)&&data.goals[id]?.passed!==false;
+  show('今日任务完成',`<div class="center">${art(ok?'cup':'friend','prize')}<h3>今天的三颗星都亮了</h3>
+    <p>${l.name} · ${ok?'已达到本关目标':'已练习，目标还可以再试试'}</p></div>
+    <div class="tip green"><b>明天再听一听</b><p>${l.goal}。稳定了再换下一关。</p></div>
+    <div class="buttons">${primary('今天练到这里','close')}
+    ${ok?(id<19?button('去下一关','select','minor','data-id="'+(id+1)+'"'):button('查看成长记录','progress')):button('再拉一次','task','minor','data-id="2"')}</div>`);
+}
+Object.assign(actions,{
+  close:closePanel,back:()=>returnTo?.(),home:()=>selectLesson(data.lesson),mute:setSound,
+  parent:()=>parent(),choose:el=>parent(+el.dataset.id),save:()=>{
+    data.minutes=+$('#minutes').value;data.note=$('#note').value.trim();data.school=$('#school').value.trim();
+    selectLesson(+$('#start-point').value);toast('已保存练琴计划');
+  },
+  chapter:el=>previewChapter(+el.dataset.id),prev:()=>previewChapter(chapter-1),next:()=>previewChapter(chapter+1),chapters,
+  level:el=>{const id=+el.dataset.id;if(unlocked(id)){if(shown===id)go();else selectLesson(id)}else overview(id)},
+  select:el=>selectLesson(+el.dataset.id),
+  overview:el=>overview(+el.dataset.id,true),library,progress,chest,
+  equip:el=>{data.partner=el.dataset.name;save();render();$$('.choices button').forEach(b=>b.setAttribute('aria-pressed',b===el))},
+  go:()=>go(),task:el=>go(shown,+el.dataset.id)
+});
+document.addEventListener('click',event=>{
+  const el=event.target.closest('button[data-action]');
+  if(!el||el.disabled)return;
+  const action=actions[el.dataset.action];
+  if(action)action(el);
+});
+panel.addEventListener('cancel',e=>{e.preventDefault();closePanel()});
+panel.addEventListener('click',e=>{
+  if(e.target===panel){
+    const {left,right,top,bottom}=panel.getBoundingClientRect();
+    if(e.clientX<left||e.clientX>right||e.clientY<top||e.clientY>bottom)closePanel();
+  }
+});
+window.addEventListener('pageshow',()=>{if(lastDay!==day())render()});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){Sound.stop();window.speechSynthesis?.cancel();onHidden()}
+  if(!document.hidden&&lastDay!==day())render();
+});
+window.addEventListener('pagehide',newScreen);
+render();
+if(!stored)toast('当前浏览器只能临时记录进度。');
+
+</script>
+  <script>
+'use strict';
+// Each practice owns its handlers for as long as the dialog is open.
+function heading(id,index){
+  return `<div class="lesson-hint">第 ${id+1} 关　·　任务 ${index+1} / 3　·　约 ${times()[index]} 分钟</div>`;
+}
+function tellButton(){
+  return window.speechSynthesis?button(icon('sound',19)+'读给我听','read','read'):'';
+}
+function readText(){
+  if(!window.speechSynthesis)return;
+  window.speechSynthesis.cancel();
+  const message=new SpeechSynthesisUtterance($$('.read-me').map(e=>e.textContent).join('。'));
+  // Use only an installed voice. No practice text is sent to an external voice service.
+  const voice=window.speechSynthesis.getVoices().find(v=>v.localService && /^zh[-_]CN/i.test(v.lang));
+  if(!voice){toast('没有找到本机中文语音，请家人读一读。');return}
+  message.voice=voice;message.lang='zh-CN';message.rate=.84;
+  message.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')toast('这台设备无法朗读，请家人读一读。')};
+  Sound.stop();window.speechSynthesis.speak(message);
+}
+actions.read=readText;
+const shuffle=arr=>{
+  const items=arr.slice();
+  for(let i=items.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]]}
+  return items;
+};
+function noteKeys(notes,action,subtitles) {
+  return `<div class="note-keys" style="--keys:${notes.length}">${notes.map((n,i)=>`<button data-action="${action}" data-n="${n}"><b>${keyName(n)}</b><small>${subtitles?.[i]||n[0]+' 弦'}</small></button>`).join('')}</div>`;
+}
+function playOne(n){
+  window.speechSynthesis?.cancel();
+  if(!listenReady())return;
+  Sound.stop();Sound.cello(n,Sound.now()+.04);
+}
+actions.sample=el=>{
+  playOne(el.dataset.n);
+  $$('.note-keys .on,.fingers .on').forEach(k=>k.classList.remove('on'));
+  el.classList.add('on');
+};
+function ear(id){
+  Sound.warm();
+  const extra=id>=2, byPitch=id===1, lesson=LESSONS[id];
+  const review=LESSONS[Math.max(0,id-1)];
+  let keys=byPitch?['G2','D3','A3']:STRINGS;
+  if(extra){
+    const notes=[...new Set(decodeNotes(lesson.pattern).map(e=>e.n))];
+    if(notes.length>=3)keys=notes.slice(0,4).sort((a,b)=>pitch(a)-pitch(b));
+  }
+  const labels=keys.map(n=>{const p=notePosition(n);return p.s+' 弦 · '+(p.f?p.f+' 指':'空弦')});
+  const trials=shuffle(keys).slice(0,3);
+  let current=0,answer,canAnswer=false;
+  show(taskNames(id)[0],heading(id,0)+`
+    <div class="speech">${art('friend')}<div><p class="read-me">${byPitch?'听两个音，找出哪个更高。先试试下面三个音。':extra?'先唱上次练过的一句，再听一听今天的音。':'从左到右点一点。听，哪根弦的声音最低？'}</p>${tellButton()}</div></div>
+    ${extra?`<div class="tip green"><b>复习 · ${review.name}</b><p>唱或拉一句熟悉的，再听《${lesson.name}》的教材录音，找出第一句。</p></div>`:''}
+    <div id="ear-board">${noteKeys(keys,'sample',extra?labels:keys.map((n,i)=>n[0]+' 弦'))}
+    <div class="spectrum"><span>低音</span><span>高音</span></div>
+    <div class="buttons">${primary(icon('play')+'开始听音','ear-start')}</div></div>`);
+  function ask(){
+    canAnswer=true;answer=trials[current];
+    const pair=byPitch?shuffle([answer,shuffle(keys.filter(k=>k!==answer))[0]]):[];
+    if(byPitch)answer=pitch(pair[0])>pitch(pair[1])?pair[0]:pair[1];
+    $('#ear-board').innerHTML=`<div class="quiz-head"><b>${current+1} / 3　${byPitch?'哪个音更高？':extra?'刚才听见哪个音？':'是哪根琴弦？'}</b>${button(icon('sound',18)+'再听','replay','read')}</div>
+      ${byPitch?`<div class="note-keys" style="--keys:2">${pair.map((n,i)=>button('第'+'一二'[i]+'个','answer','', 'data-n="'+n+'"')).join('')}</div>`:noteKeys(keys,'answer',extra?labels:null)}
+      <div id="feedback" role="status">仔细听一听，再选一个。</div>
+      <div id="advance" class="buttons"></div>`;
+    actions.replay=()=>{
+      window.speechSynthesis?.cancel();if(!listenReady())return;
+      Sound.stop();
+      const t=Sound.now()+.07;
+      if(byPitch)pair.forEach((n,i)=>Sound.cello(n,t+i*1.12,1.02));
+      else Sound.cello(answer,t,1.35);
+    };
+    actions.replay();
+  }
+  actions['ear-start']=ask;
+  actions.answer=el=>{
+    if(!canAnswer)return;
+    const n=el.dataset.n,ok=n===answer;
+    if(!ok){
+      $('#feedback').textContent=byPitch?'另一个音更高，再听一遍。':(pitch(n)>pitch(answer)?'找一个更低的音，再听一次。':'找一个更高的音，再听一次。');
+      actions.replay();return;
+    }
+    canAnswer=false;el.classList.add('on');
+    $('#feedback').textContent='听出来了，是 '+keyName(n)+(STRINGS.includes(n)?' 弦的声音。':'。');
+    Sound.stop();Sound.reward();current++;
+    $('#advance').innerHTML=primary(current===3?'完成听音':'听下一个','ear-next');
+  };
+  actions['ear-next']=()=>current===3?complete(id,0):ask();
+}
+
+function pulses(meter){
+  return `<div class="pulses">${Array.from({length:meter},(_,i)=>'<span>'+(i+1)+'</span>').join('')}</div>`;
+}
+function flashBeat(n){
+  $$('.pulses span').forEach((p,i)=>p.classList.toggle('on',n===i));
+}
+function garden(id){
+  const meter=LESSONS[id].meter,count=meter*2;
+  let running=false,base,beat,hits=new Set(),taps=0,errors=[];
+  show('节奏守花园',heading(id,1)+`
+    <div class="garden"><div class="track">${art('seed','bloom')}${art('cloud','cloud')}</div></div>
+    <p class="read-me" id="beat-help">先听 ${meter} 拍。看到「拍」就跟着点鼓，每拍一下，把雷云赶远。</p>
+    <div class="tempo-label"><span id="beat-rate">${Math.min(data.bpm,96)} 拍 / 分</span>${tellButton()}</div>
+    ${pulses(meter)}
+    <div class="center" id="rhythm-text" role="status">准备好了吗？</div>
+    <button class="bigdrum" id="pad" aria-label="打鼓" disabled>${art('drum')}<span>点鼓</span></button>
+    <div id="garden-buttons" class="buttons">${primary(icon('play')+'开始打拍','beat-start')}${button('慢一点','slower')}</div>`);
+  const pad=$('#pad');
+  let bpm=Math.min(data.bpm,96);
+  function strike(){
+    if(!running)return;
+    const relative=Sound.now()-base-meter*beat;
+    if(relative<-.42*beat||relative>(count-.48)*beat)return;
+    const target=Math.round(relative/beat),offset=relative-target*beat;
+    taps++;
+    if(target<0||target>=count||hits.has(target))return;
+    pad.classList.remove('hit');void pad.offsetHeight;pad.classList.add('hit');
+    errors.push(offset);
+    if(Math.abs(offset)<=Math.min(.29,beat*.34)){
+      hits.add(target);
+      $('.cloud').style.left=(40+hits.size/count*49)+'%';
+      $('.bloom').style.scale=String(.76+.4*hits.size/count);
+      if(hits.size>=Math.ceil(count/2))$('.bloom').src=asset('flower');
+      Sound.sine(530+hits.size*42,Sound.now(),.13,.14);
+    }
+    $('#rhythm-text').textContent=Math.abs(offset)>.29?'听下一拍':hits.has(target)?'合拍 · '+hits.size+' / '+count:'再稳一点';
+  }
+  function keydown(e){if(running&&e.code==='Space'){e.preventDefault();if(!e.repeat)strike()}}
+  pad.addEventListener('pointerdown',e=>{if(e.isPrimary)strike()});
+  pad.addEventListener('click',e=>{if(e.detail===0)strike()});
+  document.addEventListener('keydown',keydown);
+  leave=()=>document.removeEventListener('keydown',keydown);
+  function finish(){
+    running=false;pad.disabled=true;flashBeat(-1);
+    const avg=errors.reduce((s,n)=>s+n,0)/(errors.length||1);
+    const advice=taps>count+2?'听到一下，只点一次。':hits.size>=count*.75?'小花开了，拍子很稳。':!taps?'下次试试点鼓，也能按空格键。':avg<-.075?'试试晚一点点。':avg>.075?'试试早一点点。':'再听一次第一拍。';
+    $('#rhythm-text').textContent='合拍 '+hits.size+' / '+count+' · '+advice;
+    $('#garden-buttons').innerHTML=(taps?primary('完成打拍','beat-end'):'')+button('再来一次','beat-start')+button('慢一点','slower');
+    $('.read')?.removeAttribute('disabled');
+    if(hits.size>=count*.75)Sound.reward();
+  }
+  actions.slower=()=>{bpm=Math.max(40,bpm-8);$('#beat-rate').textContent=bpm+' 拍 / 分'};
+  actions['beat-start']=()=>{
+    if(running)return;
+    window.speechSynthesis?.cancel();Sound.ready();
+    running=true;hits.clear();errors=[];taps=0;beat=60/bpm;
+    $('.bloom').src=asset('seed');$('.bloom').style.scale='';$('.cloud').style.left='';
+    $('.read')?.setAttribute('disabled','');
+    pad.disabled=false;
+    $('#garden-buttons').innerHTML=button(icon('stop')+'停一下','beat-stop');
+    const events=Array.from({length:meter+count},(_,i)=>({
+      t:i*beat,sound:t=>Sound.tick(t,i%meter===0),
+      ui:()=>{flashBeat(i%meter);$('#rhythm-text').textContent=(i<meter?'先听　':'拍　')+(i%meter+1);
+        pad.classList.toggle('ready',i>=meter);}
+    }));
+    base=Sound.play(events,(meter+count-.32)*beat,finish);
+  };
+  actions['beat-stop']=()=>{Sound.stop();garden(id)};
+  actions['beat-end']=()=>complete(id,1);
+  onHidden=()=>{if(running)garden(id)};
+}
+
+// Draw a bass clef, ledger lines, accidentals and durations for each warm-up.
+function staff(notes,offset=0){
+  const dx=Math.max(66,Math.floor(462/notes.length)),w=52+notes.length*dx,step=6;
+  const lines=[0,1,2,3,4].map(i=>`<path d="M4 ${36+i*12} H${w-5}"/>`).join('');
+  const glyphs=notes.map(({n,d,bar},i)=>{
+    const x=52+(i+.5)*dx;
+    const separator=i&&bar!==notes[i-1].bar?`<path stroke="#877154" d="M${x-dx/2} 36v48"/>`:'';
+    const group=separator+`<g class="staff-note" data-i="${i+offset}" stroke="currentColor" fill="currentColor">`;
+    const marker=bar?`<rect class="cursor" x="${x-27}" y="3" width="54" height="138" rx="12" fill="#ffdf79" stroke="none" opacity=".52"/>`:'';
+    if(!n)return group+marker+`<path d="M${x-8} 60h16" stroke-width="5"/><text x="${x}" y="132" text-anchor="middle" stroke="none" font-size="16">休${d}</text></g>`;
+    const k='CDEFGAB'.indexOf(n[0])+7*(Number(n.slice(-1))-2)-4;
+    const y=84-k*step,up=k<4;
+    let ledger='';
+    for(let l=-2;l>=k;l-=2)ledger+=`<path d="M${x-13} ${84-l*step}h26"/>`;
+    for(let l=10;l<=k;l+=2)ledger+=`<path d="M${x-13} ${84-l*step}h26"/>`;
+    const stemX=x+(up?7:-7),stemY=y+(up?-34:34);
+    return `${group}${marker}${ledger}
+      ${n.includes('s')?`<text x="${x-25}" y="${y+7}" stroke="none" font-family="serif" font-size="24">♯</text>`:''}
+      <ellipse cx="${x}" cy="${y}" rx="7.5" ry="4.6" transform="rotate(-21 ${x} ${y})" stroke-width="2.7" fill="${d>=2?'#fffcf0':'currentColor'}"/>
+      ${d<4?`<path stroke-width="1.8" d="M${stemX} ${y} V${stemY}"/>`:''}
+      ${d<1?[0,...(d===.25?[8]:[])].map(gap=>`<path d="M${stemX} ${stemY+(up?gap:-gap)}q13 ${up?9:-9} 8 ${up?21:-21} q1 ${up?-10:10} -8 ${up?-13:13}z"/>`).join(''):''}
+      ${[.75,1.5,3].includes(d)?`<circle cx="${x+15}" cy="${y-(k%2===0?5:0)}" r="2"/>`:''}
+      <text x="${x}" y="132" text-anchor="middle" font-size="18" stroke="none">${keyName(n)}</text>
+    </g>`;
+  }).join('');
+  return `<svg class="staff" role="img" aria-label="低音谱号，${notes.map(o=>(o.n?keyName(o.n):'休止')+' '+o.d+'拍').join('，')}" viewBox="0 0 ${w} 143">
+    <g stroke="#877154" stroke-width="1.4">${lines}<path d="M${w-6} 36v48"/></g>
+    <g fill="#63422b"><circle cx="16" cy="48" r="5.6"/><circle cx="44" cy="42" r="2.2"/><circle cx="44" cy="54" r="2.2"/>
+    <path d="M11 49C11 31 36 30 38 47C40 65 20 76 8 80C17 74 31 65 31 48C31 32 15 32 12 49Z"/></g>
+    ${glyphs}</svg>`;
+}
+function tempoInput(value,min=40,max=112){
+  return `<div class="tempo"><label for="speed">速度 <output>${value}</output> 拍 / 分</label>
+    <div>${button(icon('minus',18),'slower','circle','aria-label="每分钟减 4 拍"')}
+    <input type="range" min="${min}" max="${max}" value="${value}" step="1" id="speed">
+    ${button(icon('plus',18),'faster','circle','aria-label="每分钟加 4 拍"')}</div></div>`;
+}
+function watchTempo(callback){
+  const slider=$('#speed');
+  slider.oninput=()=>{$('.tempo output').textContent=slider.value;callback(+slider.value)};
+  actions.slower=()=>{slider.stepDown(4);slider.oninput()};
+  actions.faster=()=>{slider.stepUp(4);slider.oninput()};
+}
+function bow(id){
+  Sound.warm();
+  const l=LESSONS[id], notes=decodeNotes(l.pattern);
+  let bpm=Math.min(data.bpm,100),playing=false,mode;
+  show(l.task,'<div class="bow-main">'+heading(id,2)+`
+    <div class="lesson-text"><p class="read-me">${l.prepare}</p>${tellButton()}</div>
+    <div class="sheet">${staff(notes)}
+      <div class="tabs-notes" style="--count:${notes.length}">${notes.map(({n,d,s,f},i)=>`<button data-action="sample" data-n="${n}" data-i="${i}"><b>${s} 弦</b><span>${f?f+' 指':'空弦'}</span><small>${d} 拍</small></button>`).join('')}</div>
+    </div>
+    <div class="play-status" id="phrase-state">点音符下的指法听单音</div>
+    ${tempoInput(bpm)}
+    <div class="buttons playback">${button(icon('sound',19)+'听示范','demo')}${button(icon('play',19)+'跟拍拉','along')}${primary('<i class="mic-dot"></i>跟谱录音','coachTask','data-id="'+id+'"')}</div>
+    </div><div class="bow-guide">
+    <div class="tip green"><b>${id<2?'拿起真琴试试':l.book+' · '+l.name}</b><p class="read-me">${l.practice}</p>
+    ${data.note?'<p>老师提醒　'+escapeHTML(data.note)+'</p>':''}</div>
+    <small class="sub">谱例为${id===2?'传统主题首句':'课前小练习'}。指法和弓法以老师教的为准。</small>
+    <div class="timer">${button(icon('clock',20)+'<span>计时 '+times()[2]+' 分钟</span>','timer','read')}<small>累了可以随时停。</small></div>
+    <div class="buttons">${primary('拉完了，听听看','reflect')}</div></div>`,{kind:'wide'});
+  const counter=$('.timer button span');
+  let remaining=times()[2]*60,until,interval;
+  function pauseTimer(){
+    clearInterval(interval);interval=undefined;
+    if(until)remaining=Math.max(0,Math.ceil((until-Date.now())/1000));
+    until=0;
+    counter.textContent=remaining?'继续 '+formatTime(remaining):'时间到，休息一下';
+  }
+  function formatTime(s){
+    return Math.floor(s/60)+'分'+String(s%60).padStart(2,'0')+'秒';
+  }
+  actions.timer=()=>{
+    if(interval){pauseTimer();return}
+    remaining=remaining||times()[2]*60;
+    until=Date.now()+remaining*1000;
+    function refresh(){
+      const seconds=Math.ceil((until-Date.now())/1000);
+      if(seconds<=0)pauseTimer();
+      else counter.textContent='暂停 '+formatTime(seconds);
+    }
+    interval=setInterval(refresh,250);refresh();
+  };
+  leave=()=>clearInterval(interval);
+  const state=$('#phrase-state');
+  function highlight(index){
+    $$('.sheet [data-i]').forEach(e=>e.classList.toggle('on',+e.dataset.i===index));
+  }
+  function halt(){
+    Sound.stop();playing=false;highlight(-1);
+    state.textContent='准备好了就再拉一遍。';
+    $('[data-action="demo"]').innerHTML=icon('sound',19)+'听示范';
+    $('[data-action="along"]').innerHTML=icon('play',19)+'跟拍拉';
+    $$('.tabs-notes button,.lesson-text .read').forEach(e=>e.disabled=false);
+  }
+  function start(withCello){
+    if(playing){halt();if(withCello===mode)return}
+    if(!listenReady())return;window.speechSynthesis?.cancel();
+    mode=withCello;playing=true;
+    $$('.tabs-notes button,.lesson-text .read').forEach(e=>e.disabled=true);
+    $(withCello?'[data-action="demo"]':'[data-action="along"]').innerHTML=icon('stop',18)+'停一下';
+    const beat=60/bpm,lead=withCello?0:l.meter,events=[];
+    for(let i=0;i<lead;i++)events.push({t:i*beat,sound:t=>Sound.tick(t,i===0),ui:()=>state.textContent='预备 · '+(i+1)});
+    let offset=lead;
+    for(let r=0;r<(withCello?1:2);r++){
+      notes.forEach(({n,d,s,f},i)=>{
+        const t=offset*beat;
+        events.push({t,sound:at=>{if(withCello)Sound.cello(n,at,d*beat*.94)},
+          ui:()=>{highlight(i);state.textContent=(withCello?'听一听':'第 '+(r+1)+' 遍')+' · '+s+' 弦 '+(f?f+' 指':'空弦')+' · '+d+' 拍'}});
+        offset+=d;
+      });
+    }
+    if(!withCello)for(let i=lead;i<offset;i++)events.push({t:i*beat,sound:t=>Sound.tick(t,i%l.meter===0)});
+    Sound.play(events,offset*beat,()=>{halt();state.textContent=withCello?'现在轮到你了。':'拉完两遍，放松肩膀。'});
+  }
+  watchTempo(v=>{bpm=v;if(playing)halt()});
+  onHidden=()=>{if(playing)halt();if(interval)pauseTimer()};
+  actions.demo=()=>start(true);actions.along=()=>start(false);
+  actions.reflect=()=>reflect(id);
+}
+function reflect(id){
+  const l=LESSONS[id];
+  show('听一听，做到了吗？',`<div class="speech">${art('friend')}<div><p class="read-me">${l.goal}。</p>${tellButton()}</div></div>
+   <div class="tip"><b>家长一起听</b><p>${l.parent}</p></div>
+   <p class="sub">由你和家人判断。认真练过就能得到星星，达到目标再去下一关。</p>
+   <div class="buttons">${primary(icon('check')+'做到了','achieve')}${button('下次再练','practice-later')}${button('再拉一遍','retry')}</div>`,{back:()=>bow(id)});
+  actions.achieve=()=>complete(id,2,true);
+  actions['practice-later']=()=>complete(id,2);
+  actions.retry=()=>bow(id);
+}
+
+</script>
+  <script>
+'use strict';
+function studio(){
+  show('练习小屋',`<div class="studio-list">
+    ${row('跟谱录音','第一册 18 首 · 看谱拉、回听、再练一句','phones','coachBook')}
+    ${row('节拍器','调速度，听强弱拍','metro','metronome')}
+    ${row('调音器','听空弦，和家长一起校音','fork','tuner')}
+    ${row('第一把位','点指板，听每个手指的音','cello','fingerboard')}
+    ${row('双人合奏','家长拍手，孩子拉琴','bird','duet')}
+    ${row('乐团排练','看预备，数休止，同起同收','book','orchestra')}
+    ${row('节奏守花园','跟着节拍帮小花赶走雷云','flower','rhythm')}
+    ${row('家长设置','选曲、安排时间、记下作业','hut','parent')}
+  </div>`,{section:'studio'});
+}
+function meterPicker(value){
+  return `<div class="choices meter">${[2,3,4].map(n=>button(n+' / 4','meter','',`aria-pressed="${value===n}" data-n="${n}"`)).join('')}</div>`;
+}
+function metronome(){
+  show('节拍器',`<div class="center metronome">${art('metro','mascot')}<p>第一拍重一点，听见它就点点头。</p></div>
+    ${meterPicker(data.meter)}
+    <div id="dots">${pulses(data.meter)}</div>
+    ${tempoInput(data.bpm,40,160)}
+    <div class="buttons">${primary(icon('play')+'开始打拍','met-toggle')}${button('点按测速','tap-tempo')}</div>`,
+    {back:studio,kind:'compact'});
+  let running=false,taps=[];
+  const toggle=$('[data-action="met-toggle"]');
+  function play(){
+    if(!listenReady())return;
+    running=true;
+    toggle.innerHTML=icon('stop')+'停止节拍';
+    const beat=60/data.bpm;
+    Sound.play(Array.from({length:data.meter},(_,i)=>({t:beat*i,sound:t=>Sound.tick(t,i===0),ui:()=>flashBeat(i)})),beat*data.meter,null,true);
+  }
+  function setBpm(value){
+    data.bpm=value;save();if(running)play();
+  }
+  watchTempo(setBpm);
+  actions['met-toggle']=()=>{if(!running)play();else{
+    running=false;Sound.stop();flashBeat(-1);toggle.innerHTML=icon('play')+'开始打拍';
+  }};
+  onHidden=()=>{if(running)actions['met-toggle']()};
+  actions.meter=el=>{
+    data.meter=+el.dataset.n;save();
+    $$('.meter button').forEach(b=>b.setAttribute('aria-pressed',b===el));
+    $('#dots').innerHTML=pulses(data.meter);if(running)play();
+  };
+  actions['tap-tempo']=el=>{
+    const now=performance.now();
+    if(now-taps.at(-1)>1800)taps=[];
+    taps.push(now);if(taps.length>6)taps.shift();
+    if(taps.length<2){el.textContent='再点几下';return}
+    const value=Math.max(40,Math.min(160,Math.round(60000*(taps.length-1)/(now-taps[0]))));
+    el.textContent='点按测速';
+    $('.tempo output').textContent=value;$('#speed').value=value;setBpm(value);
+  };
+}
+function tuner(){
+  show('空弦调音器',`
+    <p>先选琴弦，听听标准音。请家长或老师帮忙调弦。</p>
+    ${noteKeys(STRINGS,'tune-select',STRINGS.map(n=>hz(n).toFixed(1)+' Hz'))}
+    <div class="tuning">
+      <div class="tuning-pitch">D 弦</div>
+      <div class="gauge"><i></i></div>
+      <div class="spectrum"><span>偏低</span><span>音准</span><span>偏高</span></div>
+      <div id="tune-state" role="status">标准音 A4 = 440 Hz</div>
+    </div>
+    <div class="buttons">${button(icon('sound')+'听标准音','reference')}${primary('开启麦克风','mic')}</div>
+    <div class="tip green"><b>和家长一起使用</b><p>只拉选中的一根空弦，等指针稳定。只在本机分析，不保存声音。环境太吵时可直接听标准音。</p></div>`,{back:studio});
+  const myScreen=screen,indicator=$('#tune-state'),btn=$('[data-action="mic"]');
+  let target='D3',stream=null,input,timer,values=[];
+  function mark(){
+    $$('.note-keys button').forEach(e=>e.classList.toggle('on',e.dataset.n===target));
+    $('.tuning-pitch').textContent=target[0]+' 弦';
+    $('.gauge i').style.left='50%';$('.gauge').classList.remove('correct');values=[];
+  }
+  mark();
+  function release(){
+    clearInterval(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;
+    input?.disconnect();btn.textContent='开启麦克风';
+  }
+  leave=release;onHidden=closePanel;
+  function reference(){
+    release();mark();if(!listenReady())return;
+    Sound.reference(target);indicator.textContent='标准音 · '+hz(target).toFixed(1)+' Hz';
+  }
+  actions['tune-select']=el=>{
+    target=el.dataset.n;mark();
+    if(!stream)reference();else indicator.textContent='请拉 '+target[0]+' 弦';
+  };
+  actions.reference=reference;
+  actions.mic=async()=>{
+    if(stream){release();mark();indicator.textContent='麦克风已关闭';return}
+    if(!navigator.mediaDevices?.getUserMedia || !Sound.ready()){
+      indicator.textContent='浏览器无法打开麦克风，可以听标准音。';return;
+    }
+    btn.disabled=true;Sound.stop();indicator.textContent='请允许使用麦克风';
+    try{
+      const ctx=Sound.ready();
+      const request=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+      if(screen!==myScreen){request.getTracks().forEach(t=>t.stop());return}
+      stream=request;input=ctx.createMediaStreamSource(stream);
+      const analyser=ctx.createAnalyser();analyser.fftSize=4096;input.connect(analyser);
+      btn.textContent='关闭麦克风';indicator.textContent='请拉 '+target[0]+' 弦';
+      const samples=new Float32Array(analyser.fftSize);
+      timer=setInterval(()=>{
+        analyser.getFloatTimeDomainData(samples);
+        const f=frequencyOf(samples,ctx.sampleRate);
+        if(!f){mark();indicator.textContent='等一个清楚的长音';return}
+        values.push(f);if(values.length>5)values.shift();
+        const median=values.slice().sort((a,b)=>a-b)[Math.floor(values.length/2)];
+        const cents=Math.round(1200*Math.log2(median/hz(target)));
+        const ok=Math.abs(cents)<=8;
+        $('.gauge i').style.left=(50+Math.max(-48,Math.min(48,cents*.82)))+'%';
+        $('.gauge').classList.toggle('correct',ok);
+        indicator.textContent=Math.abs(cents)>120?'请确认拉的是 '+target[0]+' 弦':median.toFixed(1)+' Hz · '+(ok?'很接近了':(cents>0?'高了 ':'低了 ')+Math.abs(cents)+' 音分');
+      },110);
+    }catch{
+      release();indicator.textContent='没有收到麦克风声音，仍可以听标准音。';
+    }finally{btn.disabled=false}
+  };
+}
+function fingerboard(){
+  Sound.warm();
+  show('第一把位',`<p>从左到右，四根弦由低到高。从上到下，试一试每个手指的声音。</p>
+    <div class="fingers"><span>琴弦</span>${STRINGS.map(n=>'<b>'+n[0]+'</b>').join('')}
+    ${Array.from({length:5},(_,i)=>`<span>${i?i+' 指':'空弦'}</span>${POSITION.map(r=>button(keyName(r[i]),'sample','',`data-n="${r[i]}" aria-label="${r[0][0]}弦 ${i}指 ${keyName(r[i])}"`)).join('')}`).join('')}</div>
+    <p class="tip green">先找 D 弦，用空弦、1、3、4 指试试 D、E、F♯、G。♯ 是升号。表格只表示音名和手指，实际距离请听老师的。</p>
+    <div class="buttons">${primary('回练习小屋','studio')}</div>`,{back:studio});
+}
+function ensemble(isGroup){
+  let meter=isGroup?data.meter:4,bpm=Math.min(data.bpm,112),rests=1,running=false;
+  show(isGroup?'乐团排练':'双人合奏',`
+    <div class="speech">${art(isGroup?'book':'bird')}<div>
+    <p class="read-me">${isGroup?'看预备，默数休止的小节，再拉四小节。看到收弓，一起停。':'家长先拍四下。小乐手听完，再用 D 弦拉四下。最后合奏两小节。'}</p>${tellButton()}</div></div>
+    ${isGroup?`<div class="tip green"><b>今天的分谱</b><p>${escapeHTML(data.school)||'用老师布置的片段，也可以每拍拨一下空弦。家长设置里可以记下作业。'}</p></div>
+      ${meterPicker(meter)}<div class="field compact-field"><label for="rest-count">先休止</label><select id="rest-count">${[1,2,3,4,8].map(n=>'<option value="'+n+'">'+n+' 小节</option>').join('')}</select></div>`:
+      '<p class="sub">家长跟着蓝鸟拍，孩子跟着小狐狸拉。第二轮可以交换角色。</p>'}
+    <div id="conductor" class="center">${art('friend','leader')}<strong>看这里，等预备拍</strong></div>
+    <div id="dots">${pulses(meter)}</div>
+    ${tempoInput(bpm)}
+    <div class="buttons">${primary(icon('play')+'开始排练','ensemble-start')}</div>`,
+    {back:studio});
+  const btn=$('[data-action="ensemble-start"]');
+  function finish(played){
+    running=false;Sound.stop();flashBeat(-1);
+    btn.innerHTML=icon('play')+(played?'再来一轮':'开始排练');
+    $('#conductor').innerHTML=art(played?'cup':'friend','leader')+'<strong>'+(played?'收弓 · 一起停':'看这里，等预备拍')+'</strong>';
+    $$('.panel-content select,.meter button,.read').forEach(el=>el.disabled=false);
+  }
+  if(isGroup){
+    $('#rest-count').onchange=e=>rests=+e.target.value;
+    actions.meter=el=>{
+      meter=+el.dataset.n;$$('.meter button').forEach(b=>b.setAttribute('aria-pressed',b===el));
+      $('#dots').innerHTML=pulses(meter);
+    };
+  }
+  watchTempo(value=>{bpm=value;if(running)finish(false)});
+  onHidden=()=>{if(running)finish(false)};
+  actions['ensemble-start']=()=>{
+    if(running){finish(false);return}
+    if(!listenReady())return;
+    running=true;window.speechSynthesis?.cancel();btn.innerHTML=icon('stop')+'停止排练';
+    $$('.panel-content select,.meter button,.read').forEach(el=>el.disabled=true);
+    const bars=isGroup?1+rests+4:5,seconds=60/bpm,seq=[];
+    for(let i=0;i<bars*meter;i++){
+      const beat=i%meter,bar=Math.floor(i/meter);
+      let cue='预备',who='fork';
+      if(bar>0){
+        if(isGroup){
+          cue=bar<=rests?'休止 · '+bar+' / '+rests+' 小节':'拉琴 · '+(bar-rests)+' / 4 小节';
+          who=bar<=rests?'book':'fox';
+        }else{
+          cue=bar===1?'家长拍手':bar===2?'孩子拉琴':'一起合奏 · '+(bar-2)+' / 2';
+          who=bar===1?'bird':bar===2?'fox':'flower';
+        }
+      }
+      seq.push({t:i*seconds,sound:t=>Sound.tick(t,beat===0),ui:()=>{
+        flashBeat(beat);
+        if(!beat)$('#conductor').innerHTML=art(who,'leader')+'<strong>'+cue+'</strong>';
+      }});
+    }
+    Sound.play(seq,bars*meter*seconds,()=>finish(true));
+  };
+}
+Object.assign(actions,{studio,metronome,tuner,fingerboard,duet:()=>ensemble(false),orchestra:()=>ensemble(true),rhythm:()=>{shown=data.lesson;chapter=LESSONS[shown].chapter;render();garden(shown)}});
+
+</script>
+  <script>
+'use strict';
+// Single-line practice melodies. No publisher engraving, dynamics or bowings.
+const Scores=(()=>{
+  const twinkleA='D3 D3 A3 A3 B3 B3 A3:2',twinkleB='G3 G3 Fs3 Fs3 E3 E3 D3:2',twinkleC='A3 A3 G3 G3 Fs3 Fs3 E3:2';
+  const rowB='A3 Fs3 Fs3 Fs3 G3 E3 E3 E3 D3 Fs3 A3 A3 Fs3 Fs3 Fs3:2';
+  const tunes={
+    2:[twinkleA,twinkleB,twinkleC,twinkleC,twinkleA,twinkleB],
+    3:[
+      'D4 D4 D4 Cs4 Cs4 Cs4 B3 Cs4 D4 A3:3',
+      'G3 G3 G3 Fs3 Fs3 Fs3 E3 E3 E3 D3:3',
+      'D3 E3 Fs3 D3 E3 Fs3 D3 E3 Fs3 G3:3',
+      'E3 Fs3 G3 E3 Fs3 G3 E3 Fs3 G3 A3:3',
+      'D4 Cs4 B3 A3 G3 Fs3 E3 D3 E3 D3:3'
+    ],
+    4:['A3:2 Fs3 Fs3 G3:2 E3 E3 D3 E3 Fs3 G3 A3 A3 A3:2',rowB,
+       'E3 E3 E3 E3 E3 Fs3 G3:2 Fs3 Fs3 Fs3 Fs3 Fs3 G3 A3:2',rowB]
+  };
+  function preset(l,warm=false){
+    const phrases=(!warm&&tunes[l.id])||[l.pattern];
+    const meter=l.meter, bars=[];
+    let at=0;
+    const starts=phrases.map(phrase=>{
+      const start=bars.length;
+      for(const note of decodeNotes(phrase)){
+        if(!at)bars.push([]);
+        bars[bars.length-1].push(note);
+        at=(at+note.d)%meter;
+      }
+      if(at)throw Error('请检查小节拍数');
+      return start;
+    });
+    return {title:phrases.length>1?(l.id===2?'传统主题':'民歌旋律'):'课前练习',meter,bars,starts};
+  }
+
+  // Parse data only. Never insert file content, metadata or XML into the page.
+  function parse(xml){
+    const fail=msg=>{throw Error(msg)};
+    if(xml.length>3000000||/<!ENTITY/i.test(xml))fail('请用小于 3 MB 的单声部 MusicXML 文件。');
+    const doc=new DOMParser().parseFromString(xml,'application/xml');
+    if(doc.querySelector('parsererror')||doc.documentElement.localName!=='score-partwise')fail('请导出未压缩的 MusicXML（.musicxml 或 .xml）。');
+    if(doc.querySelectorAll('part').length!==1||doc.querySelector('chord,backup,forward,grace,unpitched,ending,tie,sound[dal-segno],sound[dalsegno],sound[dacapo]'))
+      fail('请单独导出大提琴旋律，展开跳房子和延音线，或用谱照跟拍。');
+    const bars=[];
+    let div=0,meter=0,start=0;
+    const num=(node,key)=>Number(node.querySelector(key)?.textContent||0);
+    for(const measure of doc.querySelectorAll('part > measure')){
+      const m=num(measure,'time beats');
+      if(m&&(![2,3,4].includes(m)||num(measure,'beat-type')!==4||meter&&meter!==m))fail('目前支持固定 2/4、3/4 或 4/4 拍。');
+      meter=m||meter;
+      div=num(measure,'divisions')||div;
+      if(!meter||!div)fail('谱子缺少拍号或时值，请检查第一小节。');
+      if(measure.querySelector('repeat[direction="forward"]'))start=bars.length;
+      const bar=[];
+      for(const note of measure.querySelectorAll('note')){
+        const d=num(note,'duration')/div;
+        if(![.25,.5,.75,1,1.5,2,3,4].includes(d))fail('遇到特殊时值，请用谱照跟拍。');
+        if(note.querySelector('rest')){bar.push({d,n:null});continue}
+        const step=note.querySelector('pitch step')?.textContent.trim(),oct=num(note,'pitch octave'),alt=num(note,'pitch alter');
+        if(!/^[A-G]$/.test(step)||!Number.isInteger(oct)||![0,-1,1].includes(alt))fail('音高格式无法识别。');
+        const midi=pitch(step+oct)+alt;
+        const n=['C','Cs','D','Ds','E','F','Fs','G','Gs','A','As','B'][midi%12]+(Math.floor(midi/12)-1);
+        if(midi<36||midi>62)fail('目前支持大提琴 C2 到 D4，请检查乐器和八度。');
+        bar.push({n,d,...(POSITION.some(r=>r.includes(n))?notePosition(n):{})});
+      }
+      if(!bar.length||bar.reduce((a,b)=>a+b.d,0)>meter)fail('小节拍数有误，请使用单声部谱。');
+      bars.push(bar);
+      const repeat=measure.querySelector('repeat[direction="backward"]');
+      if(repeat){
+        if(repeat.getAttribute('times')&&repeat.getAttribute('times')!=='2')fail('请先展开多次反复。');
+        bars.push(...bars.slice(start));start=bars.length;
+      }
+      if(bars.length>240)fail('篇幅太长，请按段导出。');
+    }
+    if(!bars.some(b=>b.some(note=>note.n)))fail('谱子里没有找到可演奏的音符。');
+    return {title:'我的乐谱',meter,bars};
+  }
+  // Separate local score per lesson. Recordings never enter this store.
+  function local(id,value){
+    return new Promise((resolve,reject)=>{
+      const open=indexedDB.open('cello-scores',1);
+      open.onupgradeneeded=()=>open.result.createObjectStore('book');
+      open.onerror=()=>reject(open.error);
+      open.onsuccess=()=>{
+        const db=open.result,tx=db.transaction('book',value===undefined?'readonly':'readwrite'),book=tx.objectStore('book');
+        const req=value===undefined?book.get(id):value===null?book.delete(id):book.put(value,id);
+        tx.oncomplete=()=>{db.close();resolve(req.result)};
+        tx.onabort=()=>{db.close();reject(tx.error)};
+      };
+    });
+  }
+  return {preset,parse,local};
+})();
+
+</script>
+  <script>
+'use strict';
+// Compare only the steady middle of a note. Silence and unreliable frames aren't wrong notes.
+function practiceReport(notes,frames,elapsed,photo=false){
+  const complete=notes.filter(o=>o.n&&o.at+o.len<=elapsed+.035);
+  const heard=frames.filter(f=>f.hz>0);
+  if(heard.length<4||!frames.length)return {title:'再听一次吧',hint:'没听清连续的琴声。把设备放近一点，先拉一个长音试试。'};
+  if(photo){
+    const bar=notes.find(o=>o.at+o.len<=elapsed&&frames.filter(f=>f.t>=o.at&&f.t<o.at+o.len&&f.hz).length<2);
+    return {title:'听到了你的琴声',hint:bar?'第 '+bar.bar+' 小节没听清。回听一下，那里是休止吗？':'跟着回放轻轻打拍，听一听每小节的第一拍。',bar:bar?.bar};
+  }
+  let good=0,clear=0,short,off;
+  for(const o of complete){
+    const part=heard.filter(f=>f.t>=o.at+.15*o.len&&f.t<o.at+.9*o.len);
+    if(part.length<Math.max(3,o.len*5))continue;
+    const cents=part.map(f=>1200*Math.log2(f.hz/hz(o.n))).sort((a,b)=>a-b);
+    const mid=cents[Math.floor(cents.length/2)];
+    if(cents.filter(c=>Math.abs(c-mid)<42).length<cents.length*.6)continue;
+    clear++;
+    if(Math.abs(mid)<=48){
+      good++;
+      if(o.d>=2&&part.length>=5&&part.at(-1).t<o.at+o.len*.69&&!heard.some(f=>f.t>=o.at+o.len*.7&&f.t<o.at+o.len*.94))short??=o;
+    }else if(!off)off={...o,mid};
+  }
+  if(!clear)return {title:'听到琴声了',hint:'这次还没有听清一个完整的音。放慢一点，跟着亮起的音符再拉一次。'};
+  const result={title:good?'有 '+good+' 个音贴近示范':'先听一个音',detail:'听清 '+clear+' 个音，共拉到 '+complete.length+' 个音。只比较听清的部分。'};
+  if(short)return {...result,bar:short.bar,hint:'第 '+short.bar+' 小节的 '+keyName(short.n)+' 好像早停了。慢慢走弓，数满 '+short.d+' 拍再松开。'};
+  if(off){
+    const dir=off.mid>0?'高':'低';
+    const tip=Math.abs(off.mid)>155?'先听再找一找这个音。':off.f?'好像有点偏'+dir+'。先听一遍，再轻轻按下手指。':'好像有点偏'+dir+'。请家长一起听听空弦。';
+    return {...result,bar:off.bar,hint:'第 '+off.bar+' 小节，第 '+off.order+' 个音 '+keyName(off.n)+' '+tip};
+  }
+  return {...result,hint:clear<complete.length*.75?'有些音没听清，试试让每个音都拉得清清楚楚。':'再听一遍自己拉的旋律，边听边数拍。'};
+}
+
+function openCoach(id,back,daily=false){
+  const lesson=LESSONS[id],normal=Scores.preset(lesson);
+  let bpm=id===3?60:Math.min(72,Math.max(40,data.bpm)),score,personal,first,last,rows,notes;
+  let mode='',take,clip,run=0,recording,previewUrl,marked=[],loaded=false;
+  show(lesson.name,`
+    <div class="stand">
+      <div class="score-menu">
+        <select id="source" aria-label="选择谱子"></select>
+        <select id="part" aria-label="选择练习段落"></select>
+      </div>
+      <div id="span-picker" class="score-menu" hidden><label>从第 <select id="from"></select> 小节</label><label>到第 <select id="to"></select> 小节</label></div>
+      <div class="score-heading"><b id="bar-label"></b><div id="count"></div><b id="take-state"></b></div>
+      <div id="music" class="sheet"></div>
+      <div class="play-status" id="guide"></div>
+    </div>
+    <div class="controls">
+      <div id="setup">
+        ${tempoInput(bpm)}
+        <div class="buttons">${button(icon('sound',18)+'听示范','hearScore')}${button(icon('play',18)+'跟谱拉','playScore')}</div>
+        ${primary('<i class="mic-dot"></i>开始录音','capture')}
+        <small class="center">听完预备拍再拉。只在本机录音，退出前可下载。</small>
+      </div>
+      <div id="busy" hidden>${button(icon('stop')+'停止','endScore')}<small class="center" id="running"></small></div>
+      <div id="review" hidden></div>
+      <div id="notice" role="status"></div>
+      <div id="extras">
+      <details id="own"><summary>用自己的乐谱</summary>
+        <p>拍一行或一页乐谱。按小节标记可以跟拍、回听。想听示范和对音准，选「逐个音符」，按演奏顺序点音符、选指法。</p>
+        <label class="file-label">选择谱照<input type="file" id="photo" accept="image/*"></label>
+        <div id="marking" hidden>
+          <div class="score-menu"><label>标记方式<select id="map-mode"><option value="bars">按小节</option><option value="notes">逐个音符</option></select></label>
+          <label>每小节几拍<select id="photo-meter">${[2,3,4].map(m=>'<option '+(m===lesson.meter?'selected':'')+'>'+m+'</option>').join('')}</select></label></div>
+          <div id="photo-page"><img alt="按演奏顺序点每个小节"></div>
+          <small id="marked"></small>
+          <section id="add-pitch" hidden>
+            <label>这个音拉几拍？<select id="note-time">${[.25,.5,.75,1,1.5,2,3,4].map(d=>'<option '+(d===1?'selected':'')+'>'+d+'</option>').join('')}</select></label>
+            <small>点弦和手指选音 · 0 是空弦</small>
+            <div class="pitch-grid">${POSITION.slice().reverse().map(r=>'<b>'+r[0][0]+' 弦</b>'+r.map((n,i)=>button(keyName(n)+'<small>'+i+'</small>','setPitch','', 'data-n="'+n+'"')).join('')).join('')}</div>
+            <div class="buttons">${button('休止','setPitch')}${button('取消','cancelPitch')}</div>
+          </section>
+          <div class="buttons">${button('撤回一点','undoBar')}${primary('用这张谱','usePhoto')}</div>
+        </div>
+        <p>逐音跟谱可选择单声部 MusicXML（未压缩，C2 到 D4，固定二、三或四拍）。按第一把位提示，降音用同音高的升音显示。</p>
+        <label class="file-label">导入 MusicXML<input type="file" id="xml" accept=".musicxml,.xml"></label>
+        <small>每首保留一份自选谱，只存本浏览器，新谱会替换旧谱。</small>
+        ${button('移除我的乐谱','forgetScore','remove-score','hidden')}
+      </details>
+      <small id="scope"></small>
+      </div>
+    </div>`,{kind:'coach',back});
+  const token=screen,ui=sel=>panel.querySelector(sel);
+  const music=ui('#music'),guide=ui('#guide'),part=ui('#part'),source=ui('#source'),notice=ui('#notice');
+  const setText=t=>notice.textContent=t;
+  function menu(choice){
+    source.innerHTML='<option value="default">'+normal.title+'</option>'+
+      (normal.starts.length>1?'<option value="warm">课前练习</option>':'')+
+      (personal?'<option value="personal">'+personal.title+'</option>':'');
+    ui('.remove-score').hidden=!personal;
+    source.value=choice;
+    choose();
+  }
+  function choose(){
+    score=source.value==='personal'?personal:source.value==='warm'?Scores.preset(lesson,true):normal;
+    if(previewUrl)URL.revokeObjectURL(previewUrl);
+    previewUrl=score.photo?URL.createObjectURL(score.photo):null;
+    const bars=score.bars.length;
+    let ranges=score.starts||Array.from({length:Math.ceil(bars/4)},(_,i)=>i*4);
+    part.innerHTML=(ranges.length>1?ranges.map((a,i)=>'<option value="'+a+'-'+((ranges[i+1]||bars)-1)+'">第 '+(i+1)+(score.starts?' 句':' 段')+' · '+(a+1)+'–'+(ranges[i+1]||bars)+'</option>').join(''):'')+
+      '<option value="0-'+(bars-1)+'">'+(score.starts?.length>1?'整段旋律':'全部')+' · '+bars+' 小节</option>'+
+      (bars>1?'<option value="pick">自选小节</option>':'');
+    for(const sel of ['#from','#to'])ui(sel).innerHTML=score.bars.map((_,i)=>'<option value="'+i+'">'+(i+1)+'</option>').join('');
+    ui('#to').value=bars-1;
+    ui('#count').innerHTML=pulses(score.meter);
+    ui('[data-action="hearScore"]').hidden=!!score.photo&&!score.annotated;
+    ui('#scope').textContent=(score.photo&&!score.annotated?'按标记的小节跟拍，不判断音准。':score===personal?'按导入的旋律练习。':score.starts.length>1?'传统旋律练习版。弓法、指法和变奏请对照自己的教材。':'这是课前短练习。练教材原曲可在上方导入乐谱。')+' 音准提示仅供参考。';
+    segment();
+  }
+  function segment(){
+    const custom=part.value==='pick';
+    ui('#span-picker').hidden=!custom;
+    [first,last]=custom?[+ui('#from').value,+ui('#to').value]:part.value.split('-').map(Number);
+    if(last<first)ui('#to').value=last=first;
+    rows=[];notes=[];
+    let row=[],at=0;
+    for(let i=first;i<=last;i++){
+      const bar=score.photo&&!score.annotated?[{n:null,d:score.meter}]:score.bars[i];
+      if(row.length&&row.length+bar.length>7)row=[];
+      bar.forEach((note,j)=>{
+        if(row.length>=7)row=[];
+        if(!row.length)rows.push(row);
+        const o={...note,bar:i+1,order:j+1,index:notes.length,row:rows.length-1,beat:at};
+        notes.push(o);row.push(o);at+=note.d;
+      });
+    }
+    music.replaceChildren();display(notes[0]);flashBeat(-1);
+    ui('#take-state').textContent=score.meter+' / 4';
+  }
+  function display(o){
+    ui('#bar-label').textContent='第 '+o.bar+' 小节';
+    if(score.photo){
+      if(!music.firstChild)music.innerHTML='<div class="follow-page"><img alt="我的乐谱"><i></i></div>';
+      const img=ui('.follow-page img'),[x,y]=o.point||score.bars[o.bar-1],pin=ui('.follow-page i');
+      pin.classList.toggle('single',!!o.point);
+      pin.style.left=x+'%';pin.style.top=y+'%';
+      const reveal=()=>{img.parentNode.scrollTop=y*img.height/100-img.parentNode.clientHeight/2};
+      if(!img.src){img.onload=reveal;img.src=previewUrl}else reveal();
+      if(!o.point){guide.textContent='跟着圆圈拉 · 每小节 '+score.meter+' 拍';return}
+    }else{
+      const page=Math.floor(o.row/2)*2;
+      if(!music.firstChild||music.dataset.page!==String(page)){
+        music.dataset.page=page;
+        music.innerHTML=rows.slice(page,page+2).map(r=>staff(r,r[0].index)).join('');
+      }
+      music.querySelectorAll('.staff-note').forEach(g=>g.classList.toggle('on',+g.dataset.i===o.index));
+    }
+    const fingering=o.s?o.s+' 弦 '+(o.f?o.f+' 指':'空弦')+' · ':'';
+    guide.textContent=(o.n?fingering+keyName(o.n):'休止')+' · '+o.d+' 拍';
+  }
+  source.onchange=choose;part.onchange=segment;ui('#from').onchange=segment;
+  ui('#to').onchange=()=>{if(+ui('#from').value>+ui('#to').value)ui('#from').value=ui('#to').value;segment()};
+  watchTempo(v=>bpm=v);
+  menu('default');
+  Sound.warm();
+  Scores.local(id).then(saved=>{
+    if(screen!==token||loaded||!saved)return;
+    personal=saved;
+    if(!mode&&!clip&&!ui('#own').open&&part.selectedIndex===0)menu('personal');
+    else {source.add(new Option(saved.title,'personal'));ui('.remove-score').hidden=false}
+  }).catch(()=>{});
+  let editUrl;
+  function resetPhoto(){
+    if(editUrl)URL.revokeObjectURL(editUrl);
+    editUrl=null;marked=[];ui('#marking').hidden=true;ui('#photo').value='';
+  }
+  async function replaceScore(value){
+    loaded=true;personal=value;
+    resetPhoto();ui('#own').open=false;menu(personal?'personal':'default');panel.scrollTop=0;
+    try{await Scores.local(id,value);if(screen===token)setText(value?'已存到本浏览器，可随时换谱。':'已移除自选谱。')}
+    catch{if(screen===token)setText(value?'浏览器无法保存，本次仍可使用。':'无法清除存储，请检查浏览器权限。')}
+  }
+  ui('#xml').onchange=async e=>{
+    const file=e.target.files[0];e.target.value='';
+    if(!file)return;
+    try{
+      if(file.size>3000000)throw Error('请选择小于 3 MB 的单声部 MusicXML。');
+      const parsed=Scores.parse(await file.text());
+      if(screen===token&&!mode&&!clip)replaceScore(parsed);
+    }catch(err){if(screen===token){setText(err.message);notice.scrollIntoView({block:'center'})}}
+  };
+  const photo=ui('#photo'),page=ui('#photo-page'),image=page.querySelector('img');
+  const byNote=()=>ui('#map-mode').value==='notes';
+  let point;
+  function pins(){
+    point=null;
+    ui('#add-pitch').hidden=true;
+    ui('#map-mode').disabled=ui('#photo-meter').disabled=marked.length>0;
+    page.querySelectorAll('i').forEach(p=>p.remove());
+    marked.forEach((v,i)=>{const [x,y]=v.point||v,p=document.createElement('i');p.style.left=x+'%';p.style.top=y+'%';p.textContent=i+1;page.append(p)});
+    const beats=marked.reduce((a,v)=>a+(v.d||0),0),meter=+ui('#photo-meter').value;
+    ui('#marked').textContent=byNote()?'已标 '+marked.length+' 个音 · 请点第 '+(Math.floor(beats/meter)+1)+' 小节的下一个音，剩 '+(meter-beats%meter)+' 拍':'已标 '+marked.length+' 小节 · 反复的地方按顺序再点一次';
+    ui('[data-action="usePhoto"]').disabled=!marked.length||byNote()&&!marked.some(o=>o.n);
+  }
+  ui('#map-mode').onchange=ui('#photo-meter').onchange=pins;
+  photo.onchange=()=>{
+    const file=photo.files[0];if(!file)return;
+    if(editUrl)URL.revokeObjectURL(editUrl);
+    marked=[];pins();
+    if(file.size>20000000||!/^image\/(jpeg|png|webp|heic|heif)$/.test(file.type)){resetPhoto();setText('请选择 20 MB 以内的乐谱照片。');return}
+    editUrl=URL.createObjectURL(file);
+    image.onload=()=>ui('#marking').hidden=false;
+    image.onerror=()=>{if(screen===token){resetPhoto();setText('请换一张 JPG 或 PNG 照片。')}};
+    image.src=editUrl;
+  };
+  page.onclick=e=>{
+    if(marked.length>=240){ui('#marked').textContent='这次最多标 240 个位置。';return}
+    const r=page.getBoundingClientRect();point=[(e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100];
+    if(!byNote()){marked.push(point);pins();return}
+    ui('#add-pitch').hidden=false;ui('[data-action="usePhoto"]').disabled=true;
+    ui('#add-pitch').scrollIntoView({block:'nearest'});
+  };
+  actions.setPitch=el=>{
+    const d=+ui('#note-time').value,n=el.dataset.n||null,meter=+ui('#photo-meter').value;
+    if(marked.reduce((a,v)=>a+v.d,0)%meter+d>meter){ui('#marked').textContent='这一小节放不下了，检查拍数或撤回上一个音。';return}
+    marked.push({point,n,d,...(n?notePosition(n):{})});
+    if(n&&listenReady()){Sound.stop();Sound.cello(n,Sound.now(),.55)}
+    pins();page.scrollIntoView({block:'nearest'});
+  };
+  actions.cancelPitch=pins;
+  actions.undoBar=()=>{marked.pop();pins()};
+  actions.usePhoto=()=>{
+    const meter=+ui('#photo-meter').value,annotated=byNote(),bars=[];
+    if(annotated){
+      let at=0;
+      for(const o of marked){
+        if(!at)bars.push([]);
+        bars.at(-1).push(o);at=(at+o.d)%meter;
+      }
+    }
+    replaceScore({title:'我的谱照',bars:annotated?bars:marked,photo:photo.files[0],meter,annotated});
+  };
+  actions.forgetScore=()=>replaceScore(null);
+
+
+  function layout(){
+    const active=!!mode;
+    ui('#setup').hidden=ui('#extras').hidden=active||!!clip;
+    ui('#busy').hidden=!active;
+    ui('#review').hidden=!clip;
+    ui('.score-menu').hidden=active||!!clip;
+    ui('#span-picker').hidden=active||!!clip||part.value!=='pick';
+    panel.classList.toggle('performing',active);
+    panel.scrollTop=0;
+  }
+  function release(t){
+    if(!t)return;
+    clearInterval(t.timer);
+    t.source?.disconnect();t.analyser?.disconnect();
+    t.stream.getTracks().forEach(track=>track.stop());
+  }
+  function halt(msg=''){
+    run++;Sound.stop();
+    if(take){
+      if(take.rec){take.rec.onstop=take.rec.ondataavailable=take.rec.onerror=null;
+        if(take.rec.state!=='inactive')take.rec.stop()}
+      release(take);take=null;
+    }
+    mode='';layout();segment();setText(msg);
+  }
+  function erase(){
+    if(recording){
+      recording.pause();recording.removeAttribute('src');recording.load();recording=null;
+    }
+    if(clip)URL.revokeObjectURL(clip);
+    clip=null;ui('#review').replaceChildren();
+  }
+  function review(t){
+    if(!t.chunks.some(c=>c.size)){halt('没有收到录音。请检查麦克风权限，再试一次。');return}
+    const type=t.chunks[0].type||t.rec.mimeType;
+    clip=URL.createObjectURL(new Blob(t.chunks,{type}));
+    const ext=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm';
+    const report=practiceReport(notes,t.frames,t.elapsed,!!score.photo&&!score.annotated);
+    mode='';take=null;
+    ui('#review').innerHTML=`
+      <div class="tip green" role="status"><b>${report.title}</b><p>${report.hint}</p>${report.detail?'<small>'+report.detail+'</small>':''}</div>
+      <audio controls playsinline preload="metadata" aria-label="回听我的录音"></audio>
+      <div class="clip-links"><a download="${lesson.name}-小节${first+1}-${last+1}.${ext}" href="${clip}">下载录音</a>${button('删除录音','eraseTake','')}</div>
+      <small>录音仅本次可用。再练或离开前，请先下载想保留的录音。</small>
+      <div class="buttons">${primary(report.bar?'再练第 '+report.bar+' 小节':'再练一次','retryTake')}${daily?button('练完了','coachDone'):''}</div>
+      <small>噪声、伴奏和手机延迟会影响提示，和家长一起听听。 ${lesson.parent}</small>`;
+    recording=ui('#review audio');recording.src=clip;
+    recording.ontimeupdate=()=>{
+      if(!recording)return;
+      const at=recording.currentTime;
+      const o=notes.find(n=>at<n.at+n.len)||notes.at(-1);
+      display(o);flashBeat(Math.floor((at-o.at)/t.beat+o.inBar)%score.meter);
+    };
+    recording.onended=()=>flashBeat(-1);
+    ui('#take-state').textContent='回听';flashBeat(-1);display(notes[0]);layout();
+    actions.retryTake=()=>{
+      erase();
+      if(report.bar&&score.bars.length>1){
+        part.value='pick';ui('#from').value=ui('#to').value=report.bar-1;
+      }
+      layout();segment();setText('先听再拉，准备好就点录音。');
+    };
+  }
+  function finish(){
+    if(mode==='saving')return;
+    if(mode!=='record'||!take?.begun){halt();return}
+    Sound.stop();mode='saving';
+    take.elapsed=Sound.now()-take.base;
+    ui('#take-state').textContent='分析中';
+    take.rec.stop();release(take);
+  }
+  async function start(kind){
+    if(mode||clip||!listenReady())return;
+    window.speechSynthesis?.cancel();
+    const ctx=Sound.ready(),seq=++run;
+    const valid=()=>screen===token&&run===seq;
+    mode=kind;setText('');layout();
+    const beat=60/bpm,lead=kind==='demo'?0:score.meter;
+    const events=[];
+    ui('#running').textContent=kind==='demo'?'听听下一颗音。':kind==='record'?'预备拍结束后开始录音，跟着亮起的拍子拉。':'数完预备拍，跟着亮起的音符拉。';
+    ui('#take-state').textContent=kind==='record'?'等授权':'准备';
+    if(kind==='record'){
+      if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){
+        halt('这个浏览器暂时不能录音。请用 Safari 或 Chrome 打开 HTTPS 网站，仍可跟谱拉。');return;
+      }
+      try{
+        const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,autoGainControl:false,noiseSuppression:false}});
+        if(!valid()){stream.getTracks().forEach(tr=>tr.stop());return}
+        take={stream,beat,frames:[],chunks:[]};
+        const t=take;
+        t.rec=new MediaRecorder(stream);
+        t.source=ctx.createMediaStreamSource(stream);
+        t.analyser=ctx.createAnalyser();t.analyser.fftSize=ctx.sampleRate>64000?8192:4096;t.source.connect(t.analyser);
+        const buf=new Float32Array(t.analyser.fftSize);
+        t.rec.ondataavailable=e=>{if(e.data.size)t.chunks.push(e.data)};
+        t.rec.onstop=()=>{if(valid()){release(t);if(mode==='saving')review(t);else halt('录音中断，请检查麦克风。')}};
+        t.rec.onerror=()=>{if(valid())halt('录音中断，请关闭其他用麦克风的应用后再试。')};
+        events.push({t:lead*beat,ui:()=>{
+          if(!valid())return;
+          try{t.rec.start()}catch{halt('录音启动失败，可以先跟谱练习。');return}
+          t.begun=true;
+          t.timer=setInterval(()=>{
+            t.analyser.getFloatTimeDomainData(buf);
+            const time=ctx.currentTime-t.base-buf.length/(2*ctx.sampleRate);
+            if(time>=0)t.frames.push({t:time,hz:frequencyOf(buf,ctx.sampleRate)});
+          },48);
+        }});
+      }catch{if(valid())halt('未能打开麦克风。请在浏览器允许麦克风，或先点「跟谱拉」。');return}
+    }
+    if(ctx.state!=='running'){
+      try{await ctx.resume()}catch{}
+      if(!valid())return;
+      if(ctx.state!=='running'){halt('声音暂停了，请回到浏览器重试。');return}
+    }
+    for(let i=0;i<lead;i++)events.push({t:i*beat,sound:t=>Sound.tick(t,i===0),ui:()=>{
+      flashBeat(i);ui('#take-state').textContent='预备';guide.textContent='预备 · '+(lead-i);
+    }});
+    const label=kind==='record'?'录音中':kind==='demo'?'听示范':'跟谱拉';
+    let barStart=0;
+    for(const o of notes){
+      if(o.order===1)barStart=o.beat;
+      o.inBar=o.beat-barStart;o.at=o.beat*beat;o.len=o.d*beat;
+      const time=lead*beat+o.at;
+      events.push({t:time,sound:t=>{if(kind==='demo'&&o.n)Sound.cello(o.n,t,o.len*.96)},ui:()=>{
+        display(o);ui('#take-state').textContent=label;
+      }});
+      for(let b=Math.ceil(o.inBar);b<o.inBar+o.d;b++){
+        events.push({t:time+(b-o.inBar)*beat,sound:t=>{if(kind==='play')Sound.tick(t,b===0)},ui:()=>flashBeat(b)});
+      }
+    }
+    const length=(lead+notes.at(-1).beat+notes.at(-1).d)*beat;
+    const base=Sound.play(events,length,finish);
+    if(take)take.base=base+lead*beat;
+  }
+  actions.hearScore=()=>start('demo');
+  actions.playScore=()=>start('play');
+  actions.capture=()=>start('record');
+  actions.endScore=finish;
+  actions.eraseTake=()=>{erase();halt('录音已删除。')};
+  actions.coachDone=()=>reflect(id);
+  onHidden=()=>{recording?.pause();if(mode)finish()};
+  leave=()=>{
+    run++;
+    if(take){take.rec&&(take.rec.onstop=take.rec.ondataavailable=take.rec.onerror=null);if(take.rec?.state==='recording')take.rec.stop();release(take)}
+    erase();
+    if(previewUrl)URL.revokeObjectURL(previewUrl);
+    if(editUrl)URL.revokeObjectURL(editUrl);
+    for(const k of ['setPitch','cancelPitch','undoBar','usePhoto','forgetScore','hearScore','playScore','capture','endScore','eraseTake','coachDone','retryTake','slower','faster'])delete actions[k];
+  };
+}
+function coachBook(){
+  show('跟谱录音','<p class="sub">第 1 册 · 直接选曲，不影响冒险进度。</p>'+LESSONS.slice(2).map(l=>row((l.id-1)+' · '+l.name,
+    (l.id===3?'5 句 · 20 小节':l.id===2?'传统主题':l.id===4?'民歌旋律':'课前练习')+' / 自选乐谱','','bookScore',l.id)).join(''),{back:studio});
+}
+Object.assign(actions,{
+  coachBook,bookScore:el=>openCoach(+el.dataset.id,coachBook),
+  coach:el=>openCoach(+el.dataset.id,()=>overview(+el.dataset.id,true)),
+  coachTask:el=>openCoach(+el.dataset.id,()=>bow(+el.dataset.id),true)
+});
+function practiceLink(){
+  const num=Number(location.hash.match(/^#score-(\d+)$/)?.[1]);
+  if(Number.isInteger(num)&&num>=1&&num<=18)openCoach(num+1,coachBook);
+}
+window.addEventListener('hashchange',practiceLink);
+practiceLink();
+
+</script>
+  <script type="module">
+/*
+  taste-skill motion.js - the moving half of the micro-interaction layer (motion.css is the rest).
+  Load it once, after system.js (motion.css needs no attribute; <html data-motion="off"> turns the layer off, JS too):
+    <script type="module" src="assets/motion/motion.js"><\/script>
+  It starts by itself. references/motion.md says what moves and how fast.
+
+  - the hero's entrance: .hero[data-enter] enters once on load (the h1 line by line, then the lead,
+    the buttons and the facts, the picture settling), about 1.1 s, when the head line set html.m-enter
+    before the first paint:
+    <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)<\/script>
+
+  - nav: .m-menu-open from the moment a menu starts to show (150ms of intent), so the next word swaps the panel at once
+    instead of waiting 150ms again; it stays while the pointer is on the word or its panel.
+  - tabs: every .tabs[role=tablist] gets one indicator that slides to the selected tab (system.js
+    still selects; this follows aria-selected).
+  - numbers: [data-m-count] on a stat ticks from 0 to its own text once, when 60% of it is on
+    screen (1.2 s, ease-out); prefix, suffix, decimals and thousands separators are kept. The
+    number's width is measured once the web fonts are in and again when it is first seen (a stat
+    in a hidden tab), so nothing beside it moves; a stat the observer never reports shows its own
+    text after 6 s on screen. A headless screenshot (HeadlessChrome) sees the final number unless
+    <html data-motion="live">.
+  - loops: [data-m-loop] marks a panel (or any box) whose CSS keyframe loops the page wrote itself;
+    they pause off screen, restart when the pointer enters the card around them, and get the
+    system's pause button (one per panel, shared with ui.js). ui.js restarts its own fragments.
+  - switches: a click on .m-switch flips aria-checked unless a handler before it called
+    preventDefault().
+  Under prefers-reduced-motion: no entrance, no indicator travel, no tick, no loops, no restart.
+*/
+const html = document.documentElement;
+const reducedQ = matchMedia('(prefers-reduced-motion: reduce)');
+const reduced = () => reducedQ.matches;
+const shot = () => /HeadlessChrome/.test(navigator.userAgent) && html.dataset.motion !== 'live';
+const jump = (el, on) => { el.classList.toggle('is-jump', on); };
+
+/* ---------------------------------------------------------------- nav */
+function nav() {
+  const bar = document.querySelector('.nav');
+  const links = bar?.querySelector('.nav__links');
+  if (!links || bar.dataset.mNav) return;
+  bar.dataset.mNav = '1';   // no pill under the words (ST-08, ST-11): system.css draws their underline
+
+  // one menu open: the next word swaps the panel at once (figma.com); leaving the bar closes softly
+  let t = 0;
+  bar.querySelectorAll('.nav__item').forEach(item => {
+    const has = !!item.querySelector('.nav__menu');
+    item.addEventListener('pointerenter', () => {
+      clearTimeout(t);
+      // 150ms: the panel has started to show (motion.css lets it finish its own fade)
+      if (has) t = setTimeout(() => bar.classList.add('m-menu-open'), 150);
+      else bar.classList.remove('m-menu-open');
+    });
+  });
+  bar.addEventListener('pointerleave', () => { clearTimeout(t); bar.classList.remove('m-menu-open'); });
+}
+
+/* ---------------------------------------------------------------- tabs */
+function tabs() {
+  document.querySelectorAll('.tabs[role="tablist"], [role="tablist"].m-tabs').forEach(list => {
+    if (!list.querySelector('[role="tab"]') || list.querySelector(':scope > .m-tab-ind')) return;
+    const ind = document.createElement('span');
+    ind.className = 'm-tab-ind';
+    ind.setAttribute('aria-hidden', 'true');
+    list.prepend(ind);
+    list.classList.add('m-has-ind');
+    let instant = true, at = null;
+    const set = (b, sx = 1, sy = 1) => {
+      ind.style.setProperty('--x', `${b.x}px`); ind.style.setProperty('--y', `${b.y}px`);
+      ind.style.setProperty('--w', `${b.w}px`); ind.style.setProperty('--h', `${b.h}px`);
+      ind.style.setProperty('--sx', String(sx)); ind.style.setProperty('--sy', String(sy));
+    };
+    // the pill travels by transform only: it takes the new tab's size at once, is drawn scaled to the
+    // old tab's size at the old place, and settles to scale 1 at the new place (motion.css)
+    const place = () => {
+      const sel = list.querySelector('[role="tab"][aria-selected="true"]');
+      if (!sel) { ind.style.opacity = '0'; return; }
+      ind.style.opacity = '';
+      const to = { x: sel.offsetLeft, y: sel.offsetTop, w: sel.offsetWidth, h: sel.offsetHeight };
+      if (instant || reduced() || !at || !to.w || !to.h) { jump(ind, true); set(to); ind.getBoundingClientRect(); jump(ind, false); }
+      else {
+        jump(ind, true);
+        set({ ...to, x: at.x, y: at.y }, at.w / to.w, at.h / to.h);
+        ind.getBoundingClientRect();
+        jump(ind, false);
+        set(to);
+      }
+      at = to;
+      instant = false;
+    };
+    place();
+    new MutationObserver(place).observe(list, { subtree: true, attributes: true, attributeFilter: ['aria-selected'] });
+    new ResizeObserver(() => { instant = true; place(); }).observe(list);
+    document.fonts?.ready.then(() => { instant = true; place(); });
+  });
+}
+
+/* ---------------------------------------------------------------- numbers */
+// the first number in the element's text: "8,402", "4.2", "64%", "EUR 1.200", "12k"
+// separators: . , and the no-break spaces (U+00A0, U+202F); a plain space ends the number ("12 4 h" is 12)
+const NUM = /\d+(?:[.,\u00A0\u202F]\d+)*/;
+function parse(text) {
+  const m = text.match(NUM);
+  if (!m) return null;
+  const raw = m[0];
+  const seps = raw.match(/[^\d]/g) || [];
+  let dec = '', group = '', decimals = 0;
+  const lastSep = raw.search(/[^\d](?=\d+$)/);
+  if (lastSep >= 0) {
+    const tail = raw.length - lastSep - 1;
+    // a last separator before exactly three digits groups thousands; otherwise it is the decimal point
+    if (tail === 3 && !(seps.length === 1 && raw[lastSep] === '.' && /^0/.test(raw))) group = raw[lastSep];
+    else { dec = raw[lastSep]; decimals = tail; group = seps.length > 1 ? seps[0] : ''; }
+  }
+  const intPart = dec ? raw.slice(0, lastSep) : raw;
+  const value = parseFloat(intPart.replace(/[^\d]/g, '') + (dec ? '.' + raw.slice(lastSep + 1) : ''));
+  return { index: m.index, raw, value, dec, group, decimals };
+}
+function format(v, p) {
+  let [i, d] = v.toFixed(p.decimals).split('.');
+  if (p.group) i = i.replace(/\B(?=(\d{3})+(?!\d))/g, p.group);
+  return d ? i + p.dec + d : i;
+}
+// the web fonts, or 3 s at most: a number measured in the fallback font comes out narrower
+const fontsIn = () => Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise(r => setTimeout(r, 3000))]);
+function counts() {
+  const els = [...document.querySelectorAll('[data-m-count]')].filter(el => !el.__mCount);
+  if (!els.length || reduced() || shot()) return;
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.__mCount?.hit(); }), { threshold: 0.6 });
+  const ro = new ResizeObserver(es => es.forEach(e => e.target.__mCount?.arm()));
+  const items = [];
+  els.forEach(el => {
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let node, p;
+    while ((node = walk.nextNode()) && !(p = parse(node.data))) { /* next */ }
+    if (!node || !p) return;
+    // the number gets its own span, as wide as the final number and right-aligned, so nothing beside it
+    // moves. Until it is measured it shows its own text, never a 0
+    const after = node.splitText(p.index);
+    after.splitText(p.raw.length);
+    const span = document.createElement('span');
+    span.className = 'm-count__n';
+    span.style.display = 'inline-block';
+    span.style.textAlign = 'right';
+    span.textContent = p.raw;
+    after.replaceWith(span);
+    const ms = +el.dataset.mCount || 1200;
+    let state = 'wait', timer = 0;          // wait (own text) -> armed (0, width held) -> run -> done
+    const stop = () => { clearTimeout(timer); io.unobserve(el); ro.unobserve(el); };
+    const onScreen = () => {
+      const r = span.getBoundingClientRect();
+      return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && document.visibilityState === 'visible';
+    };
+    // the safety net: a stat on screen for 6 s that the observer never reported shows its own text
+    const watch = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (state !== 'armed') return;
+        if (onScreen()) { state = 'done'; stop(); span.textContent = p.raw; } else watch();
+      }, 6000);
+    };
+    const ctl = {
+      /** measure the final number in the page's font and hold its width; false while it has none (hidden) */
+      arm() {
+        if (state === 'run' || state === 'done') return false;
+        span.textContent = p.raw;
+        span.style.minWidth = '';
+        const w = span.getBoundingClientRect().width;
+        if (!w) { state = 'wait'; clearTimeout(timer); return false; }
+        span.style.minWidth = `${w}px`;
+        span.textContent = format(0, p);
+        if (state !== 'armed') { state = 'armed'; watch(); }
+        return true;
+      },
+      /** print: stop waiting and show the written number */
+      show() { if (state === 'done') return; state = 'done'; stop(); span.textContent = p.raw; },
+      /** first seen: measure again (a font or a tab that changed since), then tick once */
+      hit() {
+        if (state === 'run' || state === 'done' || !ctl.arm()) return;
+        state = 'run';
+        stop();
+        const t0 = performance.now();
+        const step = now => {
+          const k = Math.min(1, (now - t0) / ms);
+          span.textContent = k < 1 ? format(p.value * (1 - Math.pow(1 - k, 4)), p) : p.raw;
+          if (k < 1) requestAnimationFrame(step); else state = 'done';
+        };
+        requestAnimationFrame(step);
+      },
+    };
+    el.__mCount = ctl;
+    items.push(el);
+  });
+  // measured only once the fonts are in; the resize observer measures again when a hidden stat shows
+  fontsIn().then(() => items.forEach(el => { el.__mCount.arm(); ro.observe(el); io.observe(el); }));
+  // a printed page never scrolls the stats into view: each prints its own number
+  addEventListener('beforeprint', () => items.forEach(el => el.__mCount.show()));
+}
+
+/* ---------------------------------------------------------------- loops inside cards */
+const ICON_PAUSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.25" y="3.25" width="2.75" height="9.5" rx="0.9"/><rect x="9" y="3.25" width="2.75" height="9.5" rx="0.9"/></svg>';
+const ICON_PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.25 3.7v8.6c0 .62.68 1 1.2.66l6.5-4.3c.47-.31.47-1 0-1.32l-6.5-4.3c-.52-.34-1.2.04-1.2.66Z"/></svg>';
+const boxOf = el => el.closest('[data-ui-pause-host], .panel__screen, .panel, .frame') || el;
+const hostOf = el => el.closest('.card, .tile, .menu-card, a') || boxOf(el);
+
+function restart(loop) {
+  if (reduced() || loop.classList.contains('is-m-paused')) return;
+  // the page's keyframe loops only: a hover transition in the panel (the pause button's) is no cycle.
+  // ui.js fragments in the card restart by themselves
+  const anims = loop.getAnimations({ subtree: true }).filter(a => typeof CSSAnimation === 'function' && a instanceof CSSAnimation);
+  if (!anims.length) return;
+  const dur = a => Number(a.effect?.getComputedTiming().duration) || 0;
+  const main = anims.reduce((m, a) => (dur(a) > dur(m) ? a : m));
+  const d = dur(main), t = Number(main.currentTime) || 0;
+  // restart only when the cycle is past its first quarter, so a quick in-and-out never stutters
+  if (!d || (t % d) / d > 0.25) anims.forEach(a => { a.currentTime = 0; });
+}
+function setPaused(box, paused) {
+  box.querySelectorAll('[data-m-loop]').forEach(l => l.classList.toggle('is-m-paused', paused));
+  if (box.matches('[data-m-loop]')) box.classList.toggle('is-m-paused', paused);
+}
+function pauseButton(loop) {
+  const box = boxOf(loop);
+  if (box.querySelector(':scope > .loop-pause')) return;   // ui.js or the page put one there: it is shared
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'loop-pause m-own';
+  const show = paused => {
+    btn.innerHTML = paused ? ICON_PLAY : ICON_PAUSE;
+    btn.setAttribute('aria-label', `${paused ? 'Play' : 'Pause'} animation`);
+    btn.title = btn.getAttribute('aria-label');
+    btn.classList.toggle('is-paused', paused);
+  };
+  show(false);
+  if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+  box.append(btn);
+  btn.__show = show;
+}
+function loops() {
+  const els = [...document.querySelectorAll('[data-m-loop]')].filter(el => !el.__mLoop);
+  if (!els.length) return;
+  if (reduced() || matchMedia('(max-width: 639px)').matches) return;   // motion.css holds them on their finished picture
+  const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('is-m-off', !e.isIntersecting)), { rootMargin: '48px' });
+  els.forEach(el => {
+    el.__mLoop = true;
+    io.observe(el);
+    pauseButton(el);
+    hostOf(el).addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') restart(el); });   // a mouse or pen, never a tap
+    hostOf(el).addEventListener('focusin', e => { if (!e.target.closest('.loop-pause')) restart(el); });
+  });
+}
+// one listener for every pause button: its own (m-own) toggles; a ui.js one is mirrored after ui.js ran
+document.addEventListener('click', e => {
+  const btn = e.target.closest('.loop-pause');
+  if (!btn) return;
+  const box = btn.parentElement;
+  if (btn.classList.contains('m-own')) {
+    const paused = !btn.classList.contains('is-paused');
+    btn.__show(paused);
+    setPaused(box, paused);
+    box.querySelectorAll('[data-ui]').forEach(r => { try { paused ? r.__ui?.pause() : r.__ui?.resume(); } catch { /* none */ } });
+  } else setPaused(box, btn.classList.contains('is-paused'));
+});
+
+/* ---------------------------------------------------------------- switches */
+document.addEventListener('click', e => {
+  const sw = e.target.closest('.m-switch');
+  if (!sw || e.defaultPrevented) return;
+  sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true'));
+});
+
+/* ---------------------------------------------------------------- the hero's entrance */
+// Once, on load (motion.md, The hero's entrance): the h1 rises line by line out of its masks, then what
+// follows it (the lead, each button, the facts) fades up 60ms apart, while the picture settles from a
+// slight scale; about 1.1 s in all, ease-out, transform and opacity only. motion.css hides the words
+// (never the picture) only while the head line's html.m-enter is on and its 700ms safety mark
+// (m-enter-done) is not; the picture waits at its start scale and settles by a CSS transition, so it
+// never blinks however late this file is. Without script, under reduced motion and in print the hero
+// simply stands; when this file is later than the mark, the words fade in by CSS and the hero stands.
+// The h1 gets its word masks for the length of the entrance and its own nodes back afterwards.
+const ENTER_MEDIA = '[data-enter-media], .hero__bg, .hero__media, .hero__stage, .hero__art, .hero__window, .hero-visual, .ly-collage';
+const ENTER_TEXT = 'h1 ~ *, :has(> h1) ~ *, :has(~ h1)';
+const ENTER_LEAF = 'p, dl, ul, ol, a, button, img, picture, video, figure, blockquote, h2, h3, .pill, .btn';
+function maskWords(h1) {
+  // an h1 another script reworks (layout.js: a live word, letters, a picture in the line) rises whole
+  if (h1.matches('[data-ly-letters], [data-enter-whole]') || h1.querySelector('.ly-word, .ly-pic, .ly-mark, svg, img')) return null;
+  const own = document.createDocumentFragment();
+  own.append(...h1.childNodes);
+  const copy = own.cloneNode(true);
+  const words = [];
+  const walk = node => [...node.childNodes].forEach(n => {
+    if (n.nodeType === 1) return walk(n);
+    if (n.nodeType !== 3) return;
+    const frag = document.createDocumentFragment();
+    n.textContent.split(/(\s+)/).forEach(part => {
+      if (!part) return;
+      if (/^\s+$/.test(part)) { frag.append(part); return; }
+      const w = document.createElement('span'), i = document.createElement('span');
+      w.className = 'm-w'; i.className = 'm-w__in'; i.textContent = part;
+      w.append(i); frag.append(w); words.push(w);
+    });
+    n.replaceWith(frag);
+  });
+  walk(copy);
+  const label = h1.hasAttribute('aria-label');
+  if (!label) h1.setAttribute('aria-label', own.textContent.replace(/\s+/g, ' ').trim());
+  h1.append(copy);
+  h1.querySelectorAll('.m-w').forEach(w => w.setAttribute('aria-hidden', 'true'));
+  // words grouped into the lines the browser set them on
+  const lines = [];
+  let top = null;
+  words.forEach(w => { const t = w.getBoundingClientRect().top; if (top === null || Math.abs(t - top) > 3) { lines.push([]); top = t; } lines[lines.length - 1].push(w.firstChild); });
+  return { lines, restore() { h1.replaceChildren(own); if (!label) h1.removeAttribute('aria-label'); } };
+}
+function enterSteps(hero, h1, media) {
+  // what follows (and precedes) the h1 in its column, as whole blocks in reading order; a box of
+  // layout (a div with no words of its own) is opened, a button row gives one step a button.
+  // A picture, window or collage (or a box round one) is never opened: it stands as one block and
+  // settles by itself (motion.css), even when it carries words of its own (a menu card, a note)
+  const out = [];
+  const take = el => {
+    if (el === h1 || el.contains(h1) || out.includes(el) || el.matches('img, picture, video, canvas, .frame__img')) return;
+    if (media.includes(el) || media.some(m => el.contains(m))) return;
+    if (el.matches('.btn-row')) { [...el.children].forEach(take); return; }
+    const own = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+    if (own || !el.children.length || el.matches(ENTER_LEAF)) out.push(el);
+    else [...el.children].forEach(take);
+  };
+  hero.querySelectorAll(ENTER_TEXT).forEach(take);
+  return out.filter(el => !el.closest('[aria-hidden="true"]') && !out.some(o => o !== el && o.contains(el)))
+    .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+}
+function enter() {
+  const hero = document.querySelector('.hero[data-enter]:not([data-enter="off"])');
+  if (!hero || hero.classList.contains('is-entered') || hero.classList.contains('is-entering')) return;
+  // still: the picture takes its place at once (no settle); otherwise the CSS settle and fade run out first
+  const done = (still = false) => { if (still) hero.classList.add('is-still'); hero.classList.add('is-entered'); };
+  const late = () => setTimeout(done, 1150);
+  // the head line did not run, reduced motion, a headless shot (it sees the hero at rest, as it sees the
+  // final number, unless data-motion="live") or the visitor is already below the hero (a reload half way
+  // down): the hero stands as written. The safety mark has passed: motion.css is fading the words in and
+  // settling the picture; the hero is marked done once they are through
+  if (!html.classList.contains('m-enter') || reduced() || shot() || hero.getBoundingClientRect().bottom < 0) return done(true);
+  if (html.classList.contains('m-enter-done')) return late();
+  const h1 = hero.querySelector('h1');
+  if (!h1) return done(true);
+  const media = [...hero.querySelectorAll(ENTER_MEDIA)].filter((m, i, all) => !all.some(o => o !== m && o.contains(m)));
+  const steps = enterSteps(hero, h1, media);
+  const EASE = 'cubic-bezier(.22, 1, .36, 1)';
+  const anims = [];
+  let masks = null, over = false;
+  const finish = () => {
+    if (over) return;
+    over = true;
+    anims.forEach(a => { try { a.cancel(); } catch { /* gone */ } });
+    masks?.restore();
+    hero.classList.remove('is-entering');
+    done();
+  };
+  // the fonts first (a line set in the fallback face breaks elsewhere), 250ms at most: the words are
+  // hidden meanwhile, so nothing is seen twice
+  Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise(r => setTimeout(r, 250))]).then(() => {
+    if (html.classList.contains('m-enter-done') && !hero.classList.contains('is-entering')) { over = true; return late(); }   // the safety mark won: CSS shows it
+    masks = maskWords(h1);
+    // .is-entering ends the CSS hold: the words are held by their animations from here, and the
+    // picture starts its CSS settle in the same frame
+    hero.classList.add('is-entering');
+    const lines = masks ? masks.lines : [[h1]];
+    const lineStep = Math.min(80, 240 / Math.max(1, lines.length - 1));
+    // a word starts wholly below its mask, which reaches .12em under the line: no tops show before it rises
+    lines.forEach((ws, k) => ws.forEach(w => anims.push(w.animate(masks
+      ? [{ transform: 'translateY(calc(100% + .2em))' }, { transform: 'none' }]
+      : [{ transform: 'translateY(.35em)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+      { duration: 700, delay: 80 + k * lineStep, easing: EASE, fill: 'both' }))));
+    // a line above the h1 (a notice, a pill) comes with its first line; what follows starts as its
+    // last line is half way up
+    const after = 80 + (lines.length - 1) * lineStep + 220;
+    let k = 0;
+    steps.forEach(el => {
+      const above = !!(el.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING);
+      // the rise is added to whatever transform the part has of its own; the fade replaces its opacity
+      const t = { duration: 520, delay: above ? 40 : after + Math.min(k++, 6) * 60, easing: EASE, fill: 'both' };
+      anims.push(el.animate([{ opacity: 0 }, { opacity: 1 }], t), el.animate([{ transform: 'translateY(12px)' }, { transform: 'none' }], { ...t, composite: 'add' }));
+    });
+    // a panel the words sit on stands from the first paint (it was never hidden, so it never blinks);
+    // the pictures settle by CSS over 1.1 s: the hero is done when both are through
+    anims.push({ finished: new Promise(r => setTimeout(r, 1150)), cancel() {} });
+    Promise.all(anims.map(a => a.finished)).then(finish, finish);
+  }).catch(finish);
+  setTimeout(finish, 2400);   // whatever stalls (a hidden tab), the hero stands after 2.4 s
+}
+
+/* ---------------------------------------------------------------- start */
+export function init() {
+  if (html.dataset.motion === 'off') { html.classList.add('m-enter-done'); return; }
+  if (!html.hasAttribute('data-motion')) html.setAttribute('data-motion', '');
+  try { enter(); } catch (e) { console.warn('motion.js: enter', e); document.querySelector('.hero[data-enter]')?.classList.add('is-entered'); }
+  try { nav(); } catch (e) { console.warn('motion.js: nav', e); }
+  try { tabs(); } catch (e) { console.warn('motion.js: tabs', e); }
+  try { counts(); } catch (e) { console.warn('motion.js: counts', e); }
+  try { loops(); } catch (e) { console.warn('motion.js: loops', e); }
+}
+/** call again after the page adds markup (a tab list, a stat, a loop) */
+export const refresh = init;
+export default { init, refresh };
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+else init();
+
+</script>
+<script>
+if('serviceWorker' in navigator && window.isSecureContext && location.protocol!=='file:'){
+  window.addEventListener('load',async()=>{
+    try{
+      const sw=await navigator.serviceWorker.register('./sw.js');
+      if(!sw.active){
+        await navigator.serviceWorker.ready;
+        if(!panel.open || !panel.classList.contains('performing'))toast('已准备好离线练琴');
+      }
+    }catch{}
+  });
+}
+</script>
+</body>
+</html>

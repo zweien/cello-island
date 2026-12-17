@@ -1,0 +1,17 @@
+{
+  "name": "大提琴冒险岛",
+  "short_name": "大提琴冒险岛",
+  "lang": "zh-CN",
+  "display": "standalone",
+  "scope": "./",
+  "start_url": "./",
+  "icons": [
+    {
+      "src": "media/app.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    }
+  ],
+  "background_color": "#fff9e9",
+  "theme_color": "#fff9e9"
+}
